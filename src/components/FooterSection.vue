@@ -6,7 +6,7 @@
           <h2>ALOALO Mayotte Competences</h2>
           <p>
             Centre de formation a Mayotte, engage pour accompagner les parcours,
-            les competences et l'insertion professionnelle.
+            les competences et l'insertion professionnelle...
           </p>
         </div>
 
