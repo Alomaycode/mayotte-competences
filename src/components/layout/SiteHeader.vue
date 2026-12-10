@@ -2,7 +2,7 @@
 // =============================================================================
 // En-tête du site, inspiré de celui d'Eureka-front :
 // - barre collante semi-transparente avec effet « verre dépoli » ;
-// - logo à gauche, liens au centre, bouton d'action à droite ;
+// - logo à gauche, liens à droite ;
 // - sur mobile, bouton burger qui ouvre une carte flottante.
 // Le menu est géré par Vue (plus besoin du JavaScript de Bootstrap).
 // Les liens sont de vrais <a href> dans le HTML pré-rendu : les robots les suivent.
@@ -14,7 +14,6 @@ import { SITE } from '../../config/site.js'
 
 const liens = [
   { to: '/', libelle: 'Accueil' },
-  { to: '/offres', libelle: "Offres d'emploi" },
   { to: '/candidats', libelle: 'Candidats' },
   { to: '/entreprises', libelle: 'Entreprises' },
   { to: '/contact', libelle: 'Contact' }
@@ -68,9 +67,6 @@ onBeforeUnmount(() => {
             <RouterLink :to="lien.to" class="entete__lien" exact-active-class="est-actif">{{ lien.libelle }}</RouterLink>
           </li>
         </ul>
-        <RouterLink to="/candidats" class="btn btn-marque entete__cta">
-          <i class="bi bi-file-earmark-person" aria-hidden="true"></i> Déposer mon CV
-        </RouterLink>
       </nav>
     </div>
   </header>
@@ -95,22 +91,22 @@ onBeforeUnmount(() => {
 .entete__logo img { height: 50px; width: auto; }
 
 .entete__nav { display: flex; align-items: center; gap: 2rem; }
-.entete__nav ul { display: flex; align-items: center; gap: 1.6rem; list-style: none; margin: 0; padding: 0; }
+.entete__nav ul { display: flex; align-items: center; gap: 2rem; list-style: none; margin: 0; padding: 0; }
 
 .entete__lien {
   position: relative; display: inline-block; padding-block: .4rem;
   font-weight: 600; font-size: .96rem; color: var(--texte); text-decoration: none;
 }
 .entete__lien::after {
-  /* soulignement animé, comme sur Eureka-front, aux couleurs du logo */
-  content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 3px; border-radius: 3px;
-  background: linear-gradient(90deg, var(--turquoise), var(--orange));
-  transform: scaleX(0); transform-origin: left; transition: transform .2s ease;
+  /* repère de sélection : petit trait centré (pas toute la largeur du lien),
+     aux deux couleurs du logo */
+  content: ''; position: absolute; left: 50%; bottom: -3px; width: 22px; height: 3px; border-radius: 3px;
+  background: linear-gradient(90deg, var(--turquoise) 0 55%, var(--orange) 55% 100%);
+  transform: translateX(-50%) scaleX(0); transition: transform .2s ease;
 }
 .entete__lien:hover, .entete__lien.est-actif { color: var(--turquoise-fonce); }
-.entete__lien:hover::after, .entete__lien.est-actif::after { transform: scaleX(1); }
+.entete__lien:hover::after, .entete__lien.est-actif::after { transform: translateX(-50%) scaleX(1); }
 
-.entete__cta { --bs-btn-padding-y: .6rem; --bs-btn-padding-x: 1.15rem; font-size: .93rem; box-shadow: none; }
 
 /* Burger : caché sur grand écran */
 .entete__burger {
@@ -144,6 +140,5 @@ onBeforeUnmount(() => {
   .entete__lien { display: block; padding: 12px 14px; border-radius: 14px; }
   .entete__lien::after { display: none; }
   .entete__lien:hover, .entete__lien.est-actif { background: var(--turquoise-pale); }
-  .entete__cta { justify-content: center; }
 }
 </style>
