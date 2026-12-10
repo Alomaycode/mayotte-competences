@@ -4,10 +4,12 @@
 // app/components/HomeOffers.vue), aux couleurs d'ALOMAYJOB Compétences.
 //
 // Fonctionnement (comme sur Eureka) :
-// - au build, la page pré-rendue contient trois offres d'exemple (celles du site
-//   actuel) : la section n'est jamais vide, même sans JavaScript ;
-// - dans le navigateur, on lit les trois offres les plus récentes dans l'API
-//   Eureka ; s'il y en a, elles remplacent les exemples.
+// - avant le build, scripts/fetch-offres.mjs enregistre les 3 dernières offres
+//   publiées dans src/data/offres-recentes.json : elles sont écrites dans le
+//   HTML pré-rendu (Google les lit, et elles s'affichent même sans API) ;
+// - dans le navigateur, on relit l'API pour tenir compte d'une offre publiée
+//   ou clôturée depuis le dernier déploiement ;
+// - s'il n'y a aucune offre publiée, on affiche trois offres d'exemple.
 //
 // Sécurité : les textes de l'API sont affichés avec {{ }} (échappés par Vue),
 // jamais avec v-html → pas d'injection de HTML possible.
@@ -15,6 +17,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { getDernieresOffres } from '../../services/eurekaApi.js'
 import { secteurDe } from '../../utils/secteurs.js'
+import instantane from '../../data/offres-recentes.json'
 
 const NOMBRE = 3
 
@@ -25,7 +28,8 @@ const EXEMPLES = [
   { titre: 'Livreur VL (H/F)', lieu: 'Petite-Terre', contrat: 'CDD', texte: 'Livraisons locales, relation clients et respect des tournées définies par l’entreprise.', domaine: 'Logistique' }
 ].map((o) => ({ ...o, cle: o.titre, lien: '/candidats' }))
 
-const offresApi = ref([])
+// Offres du build ; remplacées par la réponse de l'API si elle répond
+const offresApi = ref((instantane.items || []).slice(0, NOMBRE))
 
 // Extrait : premier paragraphe de la description, coupé proprement sur un mot
 function extrait(description, max = 170) {
@@ -56,7 +60,7 @@ onMounted(async () => {
     const resultat = await getDernieresOffres(NOMBRE)
     offresApi.value = (resultat?.items || []).slice(0, NOMBRE)
   } catch (erreur) {
-    // API injoignable : on garde les exemples
+    // API injoignable (réseau, CORS…) : on garde les offres du build
     console.warn('[Offres récentes] API indisponible :', erreur.message)
   }
 })
