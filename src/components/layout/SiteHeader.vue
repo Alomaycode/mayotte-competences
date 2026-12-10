@@ -98,14 +98,13 @@ onBeforeUnmount(() => {
   font-weight: 600; font-size: .96rem; color: var(--texte); text-decoration: none;
 }
 .entete__lien::after {
-  /* repère de sélection : petit trait centré (pas toute la largeur du lien),
-     aux deux couleurs du logo */
-  content: ''; position: absolute; left: 50%; bottom: -3px; width: 22px; height: 3px; border-radius: 3px;
-  background: linear-gradient(90deg, var(--turquoise) 0 55%, var(--orange) 55% 100%);
-  transform: translateX(-50%) scaleX(0); transition: transform .2s ease;
+  /* repère de sélection : petit trait aligné à gauche (pas toute la largeur du lien) */
+  content: ''; position: absolute; left: 0; bottom: -3px; width: 22px; height: 3px; border-radius: 3px;
+  background: var(--turquoise);
+  transform: scaleX(0); transform-origin: left; transition: transform .2s ease;
 }
 .entete__lien:hover, .entete__lien.est-actif { color: var(--turquoise-fonce); }
-.entete__lien:hover::after, .entete__lien.est-actif::after { transform: translateX(-50%) scaleX(1); }
+.entete__lien:hover::after, .entete__lien.est-actif::after { transform: scaleX(1); }
 
 
 /* Burger : caché sur grand écran */
