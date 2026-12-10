@@ -1,0 +1,62 @@
+# Déploiement automatique du site sur Azure Static Web Apps,
+# dans l'environnement de préversion nommé « preversion ».
+#
+# - Chaque push sur la branche connexion_api_eureka construit le site et le publie
+#   à une adresse stable : https://<nom-par-defaut>-preversion.<region>.azurestaticapps.net
+# - La production (domaine personnalisé) n'est jamais touchée par ce workflow.
+# - Secret GitHub requis : AZURE_STATIC_WEB_APPS_API_TOKEN
+#   (jeton de déploiement de la Static Web App, voir README).
+
+name: Déploiement Azure (préversion)
+
+on:
+  push:
+    branches:
+      - connexion_api_eureka
+  workflow_dispatch: # permet aussi de relancer le déploiement à la main
+
+permissions:
+  contents: read
+
+# Un seul déploiement à la fois : un nouveau push annule le précédent en cours
+concurrency:
+  group: azure-preversion
+  cancel-in-progress: true
+
+jobs:
+  build_and_deploy:
+    name: Construire et publier en préversion
+    runs-on: ubuntu-latest # l'action Static Web Apps ne tourne que sous Linux
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      # Sur Azure, le site est servi à la racine du domaine : on remplace la base
+      # « /mayotte-competences/ » (propre à GitHub Pages) par « / ».
+      - name: Construire le site
+        run: npm run build -- --base=/
+
+      # On publie le dossier dist/ déjà construit (skip_app_build),
+      # pour garder la même version de Node et les mêmes commandes qu'en local.
+      - name: Publier sur Azure Static Web Apps (préversion)
+        id: deploy
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          action: upload
+          app_location: dist
+          skip_app_build: true
+          skip_api_build: true
+          # Environnement nommé : lettres et chiffres seulement, 16 caractères au plus
+          deployment_environment: preversion
+
+      - name: Adresse de la préversion
+        run: echo "Préversion publiée sur ${{ steps.deploy.outputs.static_web_app_url }}" >> "$GITHUB_STEP_SUMMARY"
