@@ -1,16 +1,8 @@
 <script setup>
 // Secteurs d'activité. Les icônes Bootstrap Icons remplacent les émojis du site
 // actuel : rendu identique sur tous les appareils, couleurs du logo.
-const secteurs = [
-  { libelle: 'BTP & Travaux publics', icone: 'bi-cone-striped' },
-  { libelle: 'Éducation & Animation', icone: 'bi-mortarboard' },
-  { libelle: 'Logistique & Transport', icone: 'bi-truck' },
-  { libelle: 'Commerce & Vente', icone: 'bi-bag' },
-  { libelle: 'Nettoyage & Entretien', icone: 'bi-stars' },
-  { libelle: 'Restauration & Hôtellerie', icone: 'bi-cup-hot' },
-  { libelle: 'Administration & RH', icone: 'bi-briefcase' },
-  { libelle: 'Agriculture & Environnement', icone: 'bi-tree' }
-]
+// La liste est partagée avec les cartes d'offres (src/utils/secteurs.js).
+import { SECTEURS as secteurs } from '../../utils/secteurs.js'
 </script>
 
 <template>
@@ -23,8 +15,8 @@ const secteurs = [
       </div>
 
       <ul class="secteurs">
-        <li v-for="(secteur, i) in secteurs" :key="secteur.libelle" class="secteur">
-          <span class="pastille-icone" :class="{ orange: i % 2 === 1 }"><i class="bi" :class="secteur.icone" aria-hidden="true"></i></span>
+        <li v-for="secteur in secteurs" :key="secteur.libelle" class="secteur">
+          <span class="pastille-icone" :class="{ orange: secteur.teinte === 'orange' }"><i class="bi" :class="secteur.icone" aria-hidden="true"></i></span>
           <span class="secteur__nom">{{ secteur.libelle }}</span>
         </li>
       </ul>
