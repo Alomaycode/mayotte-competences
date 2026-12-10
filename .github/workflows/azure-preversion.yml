@@ -50,8 +50,13 @@ jobs:
         run: npm ci
 
       # La base « / » est définie dans vite.config.js (site servi à la racine du domaine)
+      # vite-ssg pré-rend chaque page en HTML (SEO).
+      # VITE_NOINDEX=true : la préversion n'est jamais indexée par les moteurs
+      # (balise robots « noindex » + robots.txt « Disallow: / »).
       - name: Construire le site
         run: npm run build
+        env:
+          VITE_NOINDEX: 'true'
 
       # On publie le dossier dist/ déjà construit (skip_app_build),
       # pour garder la même version de Node et les mêmes commandes qu'en local.

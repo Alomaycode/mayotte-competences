@@ -1,0 +1,144 @@
+/* =============================================================================
+   Thème ALOMAYJOB Compétences
+   Couleurs tirées du logo : turquoise #1FA1A8 et orange #EA6914.
+   Des variantes plus foncées servent au texte et aux boutons pour respecter le
+   contraste minimal d'accessibilité (WCAG AA : 4,5:1 pour le texte courant).
+   ============================================================================= */
+
+:root {
+  /* Couleurs de marque */
+  --turquoise: #1fa1a8;          /* couleur du logo : décors, icônes, grands titres */
+  --turquoise-fonce: #11737a;    /* texte et liens sur fond clair (contraste ≈ 5,3:1) */
+  --turquoise-nuit: #0b3b40;     /* fonds sombres (bandeaux, pied de page) */
+  --turquoise-pale: #e8f6f6;     /* fonds de sections */
+  --orange: #ea6914;             /* couleur du logo : accents, soulignés */
+  --orange-bouton: #c4510b;      /* boutons avec texte blanc (contraste ≈ 4,6:1) */
+  --orange-bouton-survol: #a64408;
+  --orange-pale: #fdf0e7;
+
+  /* Neutres */
+  --encre: #0f1f22;
+  --texte: #2b3a3d;
+  --texte-doux: #5b6b6e;
+  --bordure: rgba(15, 31, 34, 0.12);
+  --surface: #ffffff;
+
+  /* Typographies auto-hébergées (voir main.js) */
+  --police-titres: 'Exo 2 Variable', 'Segoe UI', system-ui, sans-serif;
+  --police-texte: 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
+
+  /* Mise en page */
+  --hauteur-entete: 72px;
+  --rayon-s: 10px;
+  --rayon-m: 16px;
+  --rayon-l: 24px;
+  --ombre-s: 0 6px 18px rgba(11, 59, 64, 0.08);
+  --ombre-m: 0 18px 45px rgba(11, 59, 64, 0.14);
+
+  /* Bootstrap reprend nos couleurs (liens, focus…) */
+  --bs-body-font-family: var(--police-texte);
+  --bs-body-color: var(--texte);
+  --bs-link-color: var(--turquoise-fonce);
+  --bs-link-color-rgb: 17, 115, 122;
+  --bs-link-hover-color: var(--turquoise-nuit);
+  --bs-link-hover-color-rgb: 11, 59, 64;
+  --bs-primary: var(--turquoise-fonce);
+  --bs-primary-rgb: 17, 115, 122;
+}
+
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--hauteur-entete) + 16px); }
+body { font-family: var(--police-texte); color: var(--texte); background: var(--surface); }
+
+h1, h2, h3, h4, .titre-police {
+  font-family: var(--police-titres);
+  color: var(--encre);
+  letter-spacing: -0.01em;
+}
+
+main:focus { outline: none; }
+
+/* ---------- Accessibilité ---------- */
+.skip-link {
+  position: absolute; left: 1rem; top: -100px; z-index: 2000;
+  padding: .6rem 1rem; border-radius: var(--rayon-s);
+  background: var(--turquoise-nuit); color: #fff; font-weight: 600;
+}
+.skip-link:focus { top: 1rem; }
+
+:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+
+/* ---------- Boutons du site ---------- */
+.btn-marque, .btn-contour, .btn-clair {
+  --bs-btn-padding-x: 1.4rem;
+  --bs-btn-padding-y: .8rem;
+  --bs-btn-font-weight: 700;
+  --bs-btn-border-radius: 999px;
+  display: inline-flex; align-items: center; gap: .5rem;
+  transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+.btn-marque {
+  --bs-btn-bg: var(--orange-bouton);
+  --bs-btn-border-color: var(--orange-bouton);
+  --bs-btn-color: #fff;
+  --bs-btn-hover-bg: var(--orange-bouton-survol);
+  --bs-btn-hover-border-color: var(--orange-bouton-survol);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-active-bg: var(--orange-bouton-survol);
+  --bs-btn-active-color: #fff;
+  box-shadow: 0 10px 24px rgba(196, 81, 11, .28);
+}
+.btn-contour {
+  --bs-btn-color: var(--turquoise-fonce);
+  --bs-btn-border-color: var(--turquoise-fonce);
+  --bs-btn-hover-bg: var(--turquoise-fonce);
+  --bs-btn-hover-border-color: var(--turquoise-fonce);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-active-bg: var(--turquoise-nuit);
+  --bs-btn-active-color: #fff;
+  border-width: 2px;
+}
+.btn-clair {
+  --bs-btn-bg: #fff;
+  --bs-btn-color: var(--turquoise-nuit);
+  --bs-btn-border-color: #fff;
+  --bs-btn-hover-bg: var(--turquoise-pale);
+  --bs-btn-hover-color: var(--turquoise-nuit);
+  --bs-btn-hover-border-color: var(--turquoise-pale);
+  --bs-btn-active-bg: var(--turquoise-pale);
+}
+.btn-marque:hover, .btn-contour:hover, .btn-clair:hover { transform: translateY(-2px); }
+
+/* ---------- Sections ---------- */
+.section { padding-block: clamp(4rem, 8vw, 6.5rem); }
+.section-pale { background: var(--turquoise-pale); }
+
+.section-entete { max-width: 720px; margin-bottom: clamp(2rem, 4vw, 3rem); }
+.section-entete.centre { margin-inline: auto; text-align: center; }
+.section-entete h2 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); font-weight: 800; margin-bottom: .9rem; }
+.section-entete p { font-size: 1.08rem; color: var(--texte-doux); margin: 0; }
+
+/* Sur-titre avec le « motif » du logo : barre turquoise + barre orange */
+.surtitre {
+  display: inline-flex; align-items: center; gap: .6rem;
+  font-family: var(--police-titres); font-weight: 700; font-size: .85rem;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--turquoise-fonce);
+  margin-bottom: .9rem;
+}
+.surtitre::before {
+  content: ''; width: 34px; height: 4px; border-radius: 4px;
+  background: linear-gradient(90deg, var(--turquoise) 0 55%, transparent 55% 65%, var(--orange) 65% 100%);
+}
+
+/* Petite pastille d'icône réutilisable */
+.pastille-icone {
+  display: inline-grid; place-items: center; flex: none;
+  width: 52px; height: 52px; border-radius: 14px;
+  background: var(--turquoise-pale); color: var(--turquoise-fonce); font-size: 1.45rem;
+}
+.pastille-icone.orange { background: var(--orange-pale); color: var(--orange-bouton); }
+
+/* ---------- Mouvements réduits ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .001ms !important; animation-duration: .001ms !important; }
+}
