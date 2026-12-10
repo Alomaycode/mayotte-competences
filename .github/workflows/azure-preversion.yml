@@ -39,10 +39,9 @@ jobs:
       - name: Installer les dépendances
         run: npm ci
 
-      # Sur Azure, le site est servi à la racine du domaine : on remplace la base
-      # « /mayotte-competences/ » (propre à GitHub Pages) par « / ».
+      # La base « / » est définie dans vite.config.js (site servi à la racine du domaine)
       - name: Construire le site
-        run: npm run build -- --base=/
+        run: npm run build
 
       # On publie le dossier dist/ déjà construit (skip_app_build),
       # pour garder la même version de Node et les mêmes commandes qu'en local.

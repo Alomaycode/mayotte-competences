@@ -1,22 +1,31 @@
-name: Deploy Vue App
+# Déploiement du site en PRODUCTION sur Azure Static Web Apps.
+#
+# - Chaque push sur main construit le site et le publie en production
+#   (domaine personnalisé www.alomayjobcompetences.fr s'il est configuré sur la Static Web App).
+# - Remplace l'ancien déploiement vers GitHub Pages.
+# - Secret GitHub requis : AZURE_STATIC_WEB_APPS_API_TOKEN (même jeton que la préversion).
+# - La préversion est gérée à part par azure-preversion.yml (branche connexion_api_eureka).
+
+name: Déploiement Azure (production)
 
 on:
   push:
     branches:
       - main
+  workflow_dispatch: # relance manuelle possible depuis l'onglet Actions
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
+
+# Jamais deux déploiements de production en même temps ; on n'annule pas celui en cours
+concurrency:
+  group: azure-production
+  cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
-    runs-on: ubuntu-latest
+  build_and_deploy:
+    name: Construire et publier en production
+    runs-on: ubuntu-latest # l'action Static Web Apps ne tourne que sous Linux
 
     steps:
       - uses: actions/checkout@v4
@@ -24,16 +33,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+          cache: npm
 
-      - run: npm ci
+      - name: Installer les dépendances
+        run: npm ci
 
-      - run: npm run build
+      # La base « / » est définie dans vite.config.js (site servi à la racine du domaine)
+      - name: Construire le site
+        run: npm run build
 
-      - uses: actions/configure-pages@v5
-
-      - uses: actions/upload-pages-artifact@v3
+      - name: Publier sur Azure Static Web Apps (production)
+        id: deploy
+        uses: Azure/static-web-apps-deploy@v1
         with:
-          path: ./dist
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          action: upload
+          app_location: dist
+          skip_app_build: true
+          skip_api_build: true
+          # Pas de deployment_environment : on publie dans l'environnement de production
 
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Adresse du site
+        run: echo "Site publié sur ${{ steps.deploy.outputs.static_web_app_url }}" >> "$GITHUB_STEP_SUMMARY"
