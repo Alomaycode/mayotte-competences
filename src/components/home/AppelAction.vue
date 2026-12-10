@@ -11,7 +11,7 @@ const raisons = [
 </script>
 
 <template>
-  <section class="section pt-0" aria-labelledby="cta-titre">
+  <section class="section" aria-labelledby="cta-titre">
     <div class="container">
       <div class="cta">
         <div class="row g-4 align-items-center">
