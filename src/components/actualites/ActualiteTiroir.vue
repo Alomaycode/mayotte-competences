@@ -94,7 +94,7 @@ function surTouche(event) {
             <p v-else :class="{ chapo: i === 0 }">{{ bloc.texte }}</p>
           </template>
         </div>
-        <RouterLink :to="actualite.chemin" class="tiroir__page">Ouvrir la page de l'actualité</RouterLink>
+        <RouterLink v-if="actualite.pageGeneree !== false" :to="actualite.chemin" class="tiroir__page">Ouvrir la page de l'actualité</RouterLink>
       </div>
     </article>
   </dialog>

@@ -13,6 +13,11 @@ on:
     branches:
       - main
   workflow_dispatch: # relance manuelle possible depuis l'onglet Actions
+  # Reconstruction chaque nuit à 2 h (heure de Mayotte = 23 h UTC) : les offres
+  # et actualités publiées dans la journée obtiennent leur page et entrent dans
+  # le sitemap. GitHub ne lit les « schedule » que sur la branche par défaut (main).
+  schedule:
+    - cron: '0 23 * * *'
 
 permissions:
   contents: read

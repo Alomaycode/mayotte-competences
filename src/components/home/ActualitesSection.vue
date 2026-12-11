@@ -16,9 +16,13 @@ const autres = computed(() => actualites.value.slice(1, 5))
 
 const enLecture = ref(null)
 
+// Lien d'une actualité : sa page si elle existe, sinon l'ancre de la section
+// (actualité publiée depuis le dernier build : lecture dans le panneau uniquement)
+const lien = (actualite) => (actualite.pageGeneree ? actualite.chemin : '#actualites')
+
 function ouvrir(event, actualite) {
   // Ctrl/Cmd + clic, clic milieu : on laisse le navigateur ouvrir la page dans un nouvel onglet
-  if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return
+  if (actualite.pageGeneree && (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0)) return
   event.preventDefault()
   enLecture.value = actualite
 }
@@ -52,7 +56,7 @@ function ouvrir(event, actualite) {
             </p>
             <h3 class="une__titre">{{ alaune.titre }}</h3>
             <p class="une__resume">{{ alaune.resume }}</p>
-            <a :href="alaune.chemin" class="une__lire" @click="ouvrir($event, alaune)">
+            <a :href="lien(alaune)" class="une__lire" @click="ouvrir($event, alaune)">
               Lire l'actualité<span class="visually-hidden"> : {{ alaune.titre }}</span>
               <i class="bi bi-arrow-right" aria-hidden="true"></i>
             </a>
@@ -70,7 +74,7 @@ function ouvrir(event, actualite) {
                 </div>
                 <div>
                   <h4 class="element__titre">
-                    <a :href="actu.chemin" class="element__lien" @click="ouvrir($event, actu)">{{ actu.titre }}</a>
+                    <a :href="lien(actu)" class="element__lien" @click="ouvrir($event, actu)">{{ actu.titre }}</a>
                   </h4>
                   <time v-if="actu.date" class="element__date" :datetime="actu.date">{{ actu.dateLibelle }}</time>
                 </div>
