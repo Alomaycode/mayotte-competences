@@ -3,7 +3,7 @@
 // Haut de la page Candidats. Repris de CandidatHero.vue (Eureka preprod).
 // =============================================================================
 import PageHero from '../commun/PageHero.vue'
-import EncartCompte from './EncartCompte.vue'
+import EncartCompte from '../commun/EncartCompte.vue'
 
 defineProps({ nombreOffres: { type: Number, default: 0 } })
 defineEmits(['connexion'])

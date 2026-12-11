@@ -1,26 +1,38 @@
 <script setup>
 // =============================================================================
-// Encart « Déjà inscrit ? » du haut de la page Candidats : visible, mais plus
-// discret que les deux boutons principaux. Repris de HeroAccount.vue (Eureka).
+// Encart « Déjà inscrit ? » des hauts de page Candidats et Entreprises : visible,
+// mais plus discret que les deux boutons principaux. Repris de HeroAccount.vue
+// (Eureka preprod).
 //
 // Différence avec Eureka : ALOMAYJOB Compétences n'a pas (encore) d'espace
-// candidat. Une fois connecté, le candidat reste sur la page et postule en un
-// clic avec son CV enregistré ; l'encart propose alors de se déconnecter.
+// candidat ni d'espace entreprise. Une fois connecté, on reste sur la page
+// (postuler en un clic, ou déposer une demande sans ressaisir l'entreprise) ;
+// l'encart propose alors de se déconnecter.
 // =============================================================================
-import { useCompteCandidat } from '../../composables/useCompteCandidat.js'
+import { useCompteCandidat, useCompteEntreprise } from '../../composables/useCompteCandidat.js'
 
+const props = defineProps({ public: { type: String, default: 'candidat' } }) // 'candidat' | 'entreprise'
 defineEmits(['connexion'])
-const { session, deconnexion } = useCompteCandidat()
+const { session, deconnexion } = props.public === 'entreprise' ? useCompteEntreprise() : useCompteCandidat()
+
+const TEXTES = {
+  candidat: {
+    invite: ['Déjà inscrit ?', 'Connectez-vous pour postuler en un clic avec votre CV enregistré.'],
+    connecte: ['Vous êtes connecté(e).', 'Postulez en un clic avec votre CV enregistré.']
+  },
+  entreprise: {
+    invite: ['Déjà client ?', 'Connectez-vous pour déposer une demande sans ressaisir votre entreprise.'],
+    connecte: ['Vous êtes connecté(e).', 'Vos nouvelles demandes sont rattachées à votre compte entreprise.']
+  }
+}
+const t = TEXTES[props.public] ?? TEXTES.candidat
 </script>
 
 <template>
   <div class="compte">
-    <span class="compte__icone" aria-hidden="true"><i class="bi bi-person"></i></span>
-    <p v-if="session" class="compte__texte">
-      <strong>Vous êtes connecté(e).</strong> Postulez en un clic avec votre CV enregistré.
-    </p>
-    <p v-else class="compte__texte">
-      <strong>Déjà inscrit ?</strong> Connectez-vous pour postuler en un clic avec votre CV enregistré.
+    <span class="compte__icone" aria-hidden="true"><i class="bi" :class="public === 'entreprise' ? 'bi-building' : 'bi-person'"></i></span>
+    <p class="compte__texte">
+      <strong>{{ (session ? t.connecte : t.invite)[0] }}</strong> {{ (session ? t.connecte : t.invite)[1] }}
     </p>
     <button v-if="session" type="button" class="compte__bouton" @click="deconnexion">Se déconnecter</button>
     <button v-else type="button" class="compte__bouton" @click="$emit('connexion')">Se connecter</button>

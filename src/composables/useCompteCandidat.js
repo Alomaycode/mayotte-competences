@@ -1,6 +1,6 @@
 // =============================================================================
-// Candidat connecté : jeton de l'API gardé dans le navigateur.
-// Portage de useCandidateSession (app/composables/useCandidateApi.ts d'Eureka).
+// Compte connecté (candidat ou entreprise) : jeton de l'API gardé dans le navigateur.
+// Portage de useCandidateSession / useCompanySession (useCandidateApi.ts d'Eureka).
 //
 // Les comptes sont ceux de l'API Eureka, commune aux sites du groupe : un
 // candidat inscrit sur l'un peut se connecter sur l'autre.
@@ -32,7 +32,11 @@ export function lireJeton(jeton) {
 // État partagé par tous les composants de la page (encart du haut, formulaire…)
 const courant = ref(null)
 
-export function useCompteCandidat() {
+/**
+ * Session du compte connecté, filtrée sur un rôle de l'API :
+ * « CANDIDATE » (page Candidats) ou « COMPANY » (page Entreprises).
+ */
+export function useCompte(role) {
   function rafraichir() {
     if (typeof window === 'undefined') return
     const jeton = localStorage.getItem(CLE_JETON)
@@ -54,7 +58,13 @@ export function useCompteCandidat() {
 
   onMounted(rafraichir)
 
-  // Seul un compte « candidat » compte ici (un compte entreprise n'a pas sa place sur cette page)
-  const session = computed(() => (courant.value?.roles.includes('CANDIDATE') ? courant.value : null))
+  // Seul un compte du rôle demandé compte (un compte entreprise n'a pas sa place sur la page Candidats)
+  const session = computed(() => (courant.value?.roles.includes(role) ? courant.value : null))
   return { session, rafraichir, deconnexion, jeton }
 }
+
+/** Candidat connecté (page Candidats, fiches d'offre). */
+export const useCompteCandidat = () => useCompte('CANDIDATE')
+
+/** Entreprise connectée (page Entreprises). */
+export const useCompteEntreprise = () => useCompte('COMPANY')

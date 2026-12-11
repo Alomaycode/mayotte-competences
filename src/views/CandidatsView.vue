@@ -11,7 +11,7 @@ import { useOffres } from '../composables/useOffres.js'
 import CandidatHero from '../components/candidats/CandidatHero.vue'
 import CandidatOffres from '../components/candidats/CandidatOffres.vue'
 import CandidatFormulaire from '../components/candidats/CandidatFormulaire.vue'
-import ConnexionFenetre from '../components/candidats/ConnexionFenetre.vue'
+import ConnexionFenetre from '../components/commun/ConnexionFenetre.vue'
 import BandeContact from '../components/commun/BandeContact.vue'
 
 usePageSeo('candidats')

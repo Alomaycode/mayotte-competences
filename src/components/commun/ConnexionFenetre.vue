@@ -1,21 +1,30 @@
 <script setup>
 // =============================================================================
-// Fenêtre de connexion candidat. Reprise de LoginDialog.vue (Eureka preprod).
+// Fenêtre de connexion, candidat ou entreprise (prop « public »).
+// Reprise de LoginDialog.vue (Eureka preprod).
 //
 // - Élément <dialog> natif : piège le focus, se ferme avec Échap, accessible.
-// - Après la connexion, le candidat reste sur la page (pas d'espace candidat
-//   sur ce site pour l'instant) et peut postuler en un clic.
-// - Un compte entreprise ou du personnel n'a rien à faire ici : on refuse la
-//   connexion et on efface aussitôt le jeton.
+// - Après la connexion, on reste sur la page (pas d'espace candidat ni
+//   entreprise sur ce site pour l'instant) : le candidat postule en un clic,
+//   l'entreprise dépose sa demande sans ressaisir ses coordonnées.
+// - Un compte d'un autre type (ou du personnel) n'a rien à faire ici : on
+//   refuse la connexion, et le jeton n'est jamais enregistré.
 // - Le mot de passe n'est jamais gardé : seul le jeton renvoyé par l'API est
 //   conservé dans le navigateur (localStorage), jusqu'à son expiration.
 // =============================================================================
 import { ref, useId } from 'vue'
 import { CLE_JETON, connexion } from '../../services/eurekaApi.js'
-import { lireJeton, useCompteCandidat } from '../../composables/useCompteCandidat.js'
+import { lireJeton, useCompte } from '../../composables/useCompteCandidat.js'
 
+const props = defineProps({ public: { type: String, default: 'candidat' } }) // 'candidat' | 'entreprise'
 const emit = defineEmits(['connecte'])
-const { rafraichir } = useCompteCandidat()
+const entreprise = props.public === 'entreprise'
+const ROLE = entreprise ? 'COMPANY' : 'CANDIDATE'
+const { rafraichir } = useCompte(ROLE)
+
+const TEXTES = entreprise
+  ? { surtitre: 'Espace entreprise', titre: 'Connexion entreprise', intro: 'Déposez vos demandes de personnel sans ressaisir votre entreprise.', icone: 'bi-building' }
+  : { surtitre: 'Espace candidat', titre: 'Connexion candidat', intro: 'Postulez en un clic avec votre CV enregistré.', icone: 'bi-person' }
 
 // Identifiants uniques : la page pourrait contenir plusieurs fenêtres
 const uid = useId()
@@ -51,10 +60,12 @@ async function envoyer() {
   try {
     const jeton = await connexion(email.value.trim(), motDePasse.value)
     const roles = jeton ? lireJeton(jeton)?.roles ?? [] : []
-    if (!roles.includes('CANDIDATE')) {
+    if (!roles.includes(ROLE)) {
       erreur.value = roles.includes('COMPANY')
         ? 'Ce compte est un compte entreprise : il ne permet pas de postuler.'
-        : "Ce compte n'a pas d'espace sur le site. Le personnel utilise le back-office."
+        : roles.includes('CANDIDATE')
+          ? 'Ce compte est un compte candidat : connectez-vous avec le compte de votre entreprise.'
+          : "Ce compte n'a pas d'espace sur le site. Le personnel utilise le back-office."
       return
     }
     localStorage.setItem(CLE_JETON, jeton)
@@ -80,10 +91,10 @@ defineExpose({ ouvrir })
         <button type="button" class="fenetre__fermer" @click="fermer">
           <i class="bi bi-x-lg" aria-hidden="true"></i><span class="visually-hidden">Fermer</span>
         </button>
-        <span class="fenetre__icone" aria-hidden="true"><i class="bi bi-person"></i></span>
-        <p class="fenetre__surtitre">Espace candidat</p>
-        <h2 :id="`${uid}-titre`">Connexion candidat</h2>
-        <p class="fenetre__intro">Postulez en un clic avec votre CV enregistré.</p>
+        <span class="fenetre__icone" aria-hidden="true"><i class="bi" :class="TEXTES.icone"></i></span>
+        <p class="fenetre__surtitre">{{ TEXTES.surtitre }}</p>
+        <h2 :id="`${uid}-titre`">{{ TEXTES.titre }}</h2>
+        <p class="fenetre__intro">{{ TEXTES.intro }}</p>
       </header>
 
       <form class="fenetre__form" @submit.prevent="envoyer">
@@ -132,7 +143,8 @@ defineExpose({ ouvrir })
 
       <p class="fenetre__bas">
         Pas encore inscrit ?
-        <a :href="depuisFormulaire ? '#postuler' : '#candidature'" @click="fermer">
+        <a v-if="entreprise" href="#demande" @click="fermer">Déposer une première demande</a>
+        <a v-else :href="depuisFormulaire ? '#postuler' : '#candidature'" @click="fermer">
           {{ depuisFormulaire ? 'Créer mon compte en postulant' : 'Déposer mon CV' }}
         </a>
       </p>

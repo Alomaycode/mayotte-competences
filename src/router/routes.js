@@ -9,7 +9,8 @@ import { PAGES } from '../config/site.js'
 // « en préparation » (noindex) pour que les liens du menu ne soient pas cassés.
 const composants = {
   accueil: () => import('../views/HomeView.vue'),
-  candidats: () => import('../views/CandidatsView.vue')
+  candidats: () => import('../views/CandidatsView.vue'),
+  entreprises: () => import('../views/EntreprisesView.vue')
 }
 const pageEnPreparation = () => import('../views/PageEnPreparation.vue')
 

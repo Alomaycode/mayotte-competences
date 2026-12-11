@@ -61,9 +61,12 @@ export const PAGES = [
   {
     path: '/entreprises',
     name: 'entreprises',
-    titre: 'Espace entreprises | ALOMAYJOB Compétences',
-    description: 'Confiez vos recrutements et vos besoins en intérim à une agence de proximité à Mayotte.',
-    indexable: false
+    titre: 'Entreprises : intérim, recrutement et insertion à Mayotte | ALOMAYJOB Compétences',
+    description:
+      "ALOMAYJOB Compétences accompagne les entreprises de Mayotte : mise à disposition de personnel en intérim, recrutement CDD et CDI, insertion et gestion administrative.",
+    indexable: true,
+    priority: '0.9',
+    changefreq: 'monthly'
   },
   {
     path: '/contact',

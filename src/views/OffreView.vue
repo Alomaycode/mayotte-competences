@@ -20,7 +20,7 @@ import { SITE } from '../config/site.js'
 import ImageAdaptee from '../components/commun/ImageAdaptee.vue'
 import BandeContact from '../components/commun/BandeContact.vue'
 import CandidatFormulaire from '../components/candidats/CandidatFormulaire.vue'
-import ConnexionFenetre from '../components/candidats/ConnexionFenetre.vue'
+import ConnexionFenetre from '../components/commun/ConnexionFenetre.vue'
 
 const route = useRoute()
 const { offres } = useOffres()

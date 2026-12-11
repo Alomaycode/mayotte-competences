@@ -103,6 +103,12 @@ export const postulerVisiteur = (idOffre, formulaire) =>
 export const postulerConnecte = (idOffre, message, jeton) =>
   envoyer(`/offers/${encodeURIComponent(idOffre)}/applications`, { corps: { message: message.trim() || null }, jeton })
 
+/** Création d'un compte entreprise (première demande de personnel). */
+export const inscrireEntreprise = (donnees) => envoyer('/companies/register', { corps: donnees })
+
+/** Entreprise connectée : dépôt d'un besoin de personnel. */
+export const deposerBesoin = (besoin, jeton) => envoyer('/me/needs', { corps: besoin, jeton })
+
 /** Connexion : renvoie le jeton de l'API. */
 export async function connexion(email, motDePasse) {
   const donnees = await envoyer('/auth/login', { corps: { email, password: motDePasse } })
