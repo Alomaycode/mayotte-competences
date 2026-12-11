@@ -11,7 +11,9 @@ const composants = {
   accueil: () => import('../views/HomeView.vue'),
   candidats: () => import('../views/CandidatsView.vue'),
   entreprises: () => import('../views/EntreprisesView.vue'),
-  contact: () => import('../views/ContactView.vue')
+  contact: () => import('../views/ContactView.vue'),
+  'mentions-legales': () => import('../views/MentionsLegalesView.vue'),
+  confidentialite: () => import('../views/ConfidentialiteView.vue')
 }
 const pageEnPreparation = () => import('../views/PageEnPreparation.vue')
 
