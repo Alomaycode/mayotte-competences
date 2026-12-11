@@ -10,7 +10,8 @@ import { PAGES } from '../config/site.js'
 const composants = {
   accueil: () => import('../views/HomeView.vue'),
   candidats: () => import('../views/CandidatsView.vue'),
-  entreprises: () => import('../views/EntreprisesView.vue')
+  entreprises: () => import('../views/EntreprisesView.vue'),
+  contact: () => import('../views/ContactView.vue')
 }
 const pageEnPreparation = () => import('../views/PageEnPreparation.vue')
 

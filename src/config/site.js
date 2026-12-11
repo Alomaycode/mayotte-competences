@@ -22,10 +22,31 @@ export const SITE = {
     region: 'Mayotte',
     codePostal: '976'
   },
+  // Adresse de l'agence (page Contact, données structurées), confirmée par Tiana
+  // le 11/12/2026 : même agence qu'EUREKA Mayotte, à l'Espace Coralium.
+  adresse: {
+    batiment: 'Espace Coralium',
+    quartier: 'Kawéni',
+    codePostal: '97600',
+    ville: 'Mamoudzou',
+    region: 'Mayotte'
+  },
+  // Horaires d'ouverture (repris du site actuel)
+  horaires: [
+    { jours: 'Du lundi au vendredi', heures: '8 h – 12 h et 13 h 30 – 17 h' },
+    { jours: 'Le samedi', heures: 'Sur rendez-vous' }
+  ],
+  // Liens Google Maps (coordonnées de l'Espace Coralium, comme sur Eureka). La carte intégrée
+  // n'est chargée qu'au clic du visiteur (voir ContactCarte.vue) : pas de cookie Google avant.
+  cartes: {
+    lien: 'https://www.google.com/maps/search/?api=1&query=-12.7746398,45.2229978',
+    itineraire: 'https://www.google.com/maps/dir/?api=1&destination=-12.7746398,45.2229978',
+    integree: 'https://maps.google.com/maps?q=-12.7746398,45.2229978&z=16&output=embed'
+  },
+  // Réseaux sociaux (repris du site actuel ; laisser vide pour masquer)
   reseaux: {
-    // À compléter avec les vraies adresses des pages (laisser vide pour masquer)
-    linkedin: '',
-    facebook: ''
+    linkedin: 'https://www.linkedin.com/company/alomayjob-groupe/',
+    facebook: 'https://www.facebook.com/share/17KdvGcfxf/?mibextid=wwXIfr'
   },
   // Image utilisée quand un réseau social affiche un aperçu du lien (1200×630)
   imagePartage: '/img/og-alomayjob-competences.jpg'
@@ -71,9 +92,12 @@ export const PAGES = [
   {
     path: '/contact',
     name: 'contact',
-    titre: 'Contact | ALOMAYJOB Compétences',
-    description: "Contactez l'agence ALOMAYJOB Compétences à Mayotte.",
-    indexable: false
+    titre: "Contact | ALOMAYJOB Compétences, agence d'intérim et de recrutement",
+    description:
+      "Contactez ALOMAYJOB Compétences par téléphone, par e-mail ou via le formulaire : recherche d'emploi, besoin de personnel, recrutement CDD ou CDI à Mayotte.",
+    indexable: true,
+    priority: '0.7',
+    changefreq: 'yearly'
   },
   {
     path: '/mentions-legales',
