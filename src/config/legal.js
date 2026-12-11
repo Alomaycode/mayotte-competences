@@ -12,13 +12,13 @@
 export const MISE_A_JOUR = '11 décembre 2026'
 
 export const EDITEUR = {
-  nom: 'Groupe ALOMAYJOB', // ⚠️ à confirmer : le groupe ou la société ALOMAYJOB Compétences ?
+  nom: 'ALOMAYJOB', // éditeur confirmé par Tiana le 11/12/2026
   formeJuridique: null, // ex. SAS
   capital: null, // ex. 10 000 €
   siret: null, // 14 chiffres
   rcs: null, // ex. RCS Mamoudzou 123 456 789
   adresse: '1 rue de la mosquée, 97600 Mamoudzou, Mayotte',
-  directeurPublication: null // nom et fonction
+  directeurPublication: 'William ADOUSSO'
 }
 
 export const HEBERGEUR = {
@@ -27,5 +27,5 @@ export const HEBERGEUR = {
 }
 
 // Durée de conservation des CV et comptes candidats sans activité
-// ⚠️ à valider : 2 ans après le dernier contact (recommandation CNIL pour un vivier de candidats)
+// Validé par Tiana le 11/12/2026 : 2 ans après le dernier contact (recommandation CNIL)
 export const CONSERVATION_CANDIDATS = '2 ans après votre dernier contact avec nous'

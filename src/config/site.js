@@ -111,7 +111,7 @@ export const PAGES = [
     name: 'confidentialite',
     titre: 'Politique de confidentialité | ALOMAYJOB Compétences',
     description: 'Comment ALOMAYJOB Compétences protège vos données personnelles (RGPD).',
-    indexable: false
+    indexable: true
   }
 ]
 
