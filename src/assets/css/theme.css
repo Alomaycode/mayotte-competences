@@ -142,3 +142,27 @@ main:focus { outline: none; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .001ms !important; animation-duration: .001ms !important; }
 }
+
+/* ---------- Ajouts pour les pages intérieures (Candidats, fiches d'offre) ---------- */
+:root {
+  --sable: #f5f9f9;          /* fond très clair des listes */
+  --trait: #d3e2e3;          /* bordure des champs de formulaire */
+}
+/* Bouton contour blanc, sur fond sombre */
+.btn-contour-clair {
+  --bs-btn-padding-x: 1.4rem;
+  --bs-btn-padding-y: .8rem;
+  --bs-btn-font-weight: 700;
+  --bs-btn-border-radius: 999px;
+  --bs-btn-color: #fff;
+  --bs-btn-border-color: rgba(255, 255, 255, .55);
+  --bs-btn-hover-bg: #fff;
+  --bs-btn-hover-color: var(--turquoise-nuit);
+  --bs-btn-hover-border-color: #fff;
+  --bs-btn-active-bg: #fff;
+  --bs-btn-active-color: var(--turquoise-nuit);
+  border-width: 1.5px;
+  display: inline-flex; align-items: center; gap: .5rem;
+  transition: transform .15s ease, background-color .15s ease;
+}
+.btn-contour-clair:hover { transform: translateY(-2px); }

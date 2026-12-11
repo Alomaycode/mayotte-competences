@@ -9,12 +9,23 @@ import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { PAGES, SITE, urlAbsolue } from './src/config/site.js'
 import { construireActualites } from './src/utils/actualites.js'
+import { construireOffres } from './src/utils/offres.js'
 
 // Actualités récupérées juste avant le build (scripts/fetch-actualites.mjs)
 function lireActualites() {
   try {
     const donnees = JSON.parse(readFileSync(resolve(process.cwd(), 'src/data/actualites.json'), 'utf8'))
     return construireActualites(donnees.items ?? [])
+  } catch {
+    return []
+  }
+}
+
+// Offres récupérées juste avant le build (scripts/fetch-offres.mjs) : une page par offre
+function lireOffres() {
+  try {
+    const donnees = JSON.parse(readFileSync(resolve(process.cwd(), 'src/data/offres.json'), 'utf8'))
+    return construireOffres(donnees.items ?? [])
   } catch {
     return []
   }
@@ -32,16 +43,18 @@ export default defineConfig(({ mode }) => {
     base: '/',
 
     ssgOptions: {
-      // /offres → dist/offres/index.html (adresses propres, sans « .html »)
+      // /candidats → dist/candidats/index.html (adresses propres, sans « .html »)
       dirStyle: 'nested',
       // Le JavaScript ne bloque pas l'affichage : le HTML est déjà complet
       script: 'async',
       formatting: 'minify',
-      // Routes statiques + une page par actualité. Les routes à paramètre
+      // Routes statiques + une page par offre et par actualité. Les routes à paramètre
       // (« :slug », 404 dynamique) ne sont pas pré-rendues telles quelles ;
       // /404 l'est explicitement pour servir de page d'erreur à Azure.
       includedRoutes: (chemins) => [
-        ...chemins.filter((c) => !c.includes(':')),
+        // /offres n'est qu'une redirection vers /candidats : pas de page à écrire
+        ...chemins.filter((c) => !c.includes(':') && c !== '/offres'),
+        ...lireOffres().map((o) => o.chemin.replace(/\/$/, '')),
         ...lireActualites().map((a) => a.chemin.replace(/\/$/, ''))
       ],
 
@@ -49,7 +62,11 @@ export default defineConfig(({ mode }) => {
       onFinished() {
         const pagesIndexables = noindex
           ? []
-          : [...PAGES.filter((p) => p.indexable), ...lireActualites().map((a) => ({ path: a.chemin, changefreq: 'monthly', priority: '0.6' }))]
+          : [
+              ...PAGES.filter((p) => p.indexable),
+              ...lireOffres().map((o) => ({ path: o.chemin, changefreq: 'weekly', priority: '0.8' })),
+              ...lireActualites().map((a) => ({ path: a.chemin, changefreq: 'monthly', priority: '0.6' }))
+            ]
         const aujourdHui = new Date().toISOString().slice(0, 10)
         const urls = pagesIndexables
           .map((p) => `  <url>\n    <loc>${urlAbsolue(p.path)}</loc>\n    <lastmod>${aujourdHui}</lastmod>\n    <changefreq>${p.changefreq || 'monthly'}</changefreq>\n    <priority>${p.priority || '0.5'}</priority>\n  </url>`)

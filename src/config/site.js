@@ -49,18 +49,14 @@ export const PAGES = [
     changefreq: 'weekly'
   },
   {
-    path: '/offres',
-    name: 'offres',
-    titre: "Offres d'emploi et missions d'intérim à Mayotte | ALOMAYJOB Compétences",
-    description: "Toutes les offres d'emploi et missions d'intérim proposées par ALOMAYJOB Compétences à Mayotte.",
-    indexable: false
-  },
-  {
     path: '/candidats',
     name: 'candidats',
-    titre: 'Espace candidats | ALOMAYJOB Compétences',
-    description: "Déposez votre CV et trouvez une mission d'intérim, un CDD ou un CDI à Mayotte.",
-    indexable: false
+    titre: "Offres d'emploi à Mayotte : intérim, CDD, CDI | ALOMAYJOB Compétences",
+    description:
+      "Trouvez une mission en intérim, CDD ou CDI à Mayotte avec ALOMAYJOB Compétences. Consultez les offres d'emploi locales et déposez votre CV en ligne gratuitement.",
+    indexable: true,
+    priority: '0.9',
+    changefreq: 'daily'
   },
   {
     path: '/entreprises',
@@ -92,7 +88,7 @@ export const PAGES = [
   }
 ]
 
-/** Construit l'URL absolue et canonique d'un chemin (« /offres » → « https://…/offres/ »). */
+/** Construit l'URL absolue et canonique d'un chemin (« /candidats » → « https://…/candidats/ »). */
 export function urlAbsolue(path) {
   // Sur Azure Static Web Apps (trailingSlash « auto »), les pages pré-rendues
   // sont des dossiers : l'adresse définitive se termine par « / ».

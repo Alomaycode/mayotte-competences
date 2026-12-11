@@ -6,26 +6,7 @@
 // à droite reliée par un trait dégradé turquoise → orange (couleurs du logo).
 // Une liste ordonnée (<ol>) garde l'ordre des étapes pour les lecteurs d'écran.
 // =============================================================================
-const etapes = [
-  {
-    titre: 'Prise de contact',
-    icone: 'bi-chat-dots',
-    repere: 'En ligne ou à l’agence',
-    texte: 'Vous déposez votre CV en ligne ou passez directement à l’agence pour présenter votre situation.'
-  },
-  {
-    titre: 'Entretien & sélection',
-    icone: 'bi-people',
-    repere: 'Échange personnalisé',
-    texte: 'Nous échangeons sur vos compétences, vos envies et vos disponibilités, puis nous vous proposons des missions adaptées.'
-  },
-  {
-    titre: 'Mise en mission & suivi',
-    icone: 'bi-rocket-takeoff',
-    repere: 'Suivi régulier',
-    texte: 'Vous démarrez votre mission et nous restons à vos côtés, avec un suivi régulier auprès de vous et de l’entreprise.'
-  }
-]
+import { ETAPES as etapes } from '../../config/etapes.js'
 </script>
 
 <template>

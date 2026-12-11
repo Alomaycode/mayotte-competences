@@ -4,20 +4,17 @@
 // app/components/HomeOffers.vue), aux couleurs d'ALOMAYJOB Compétences.
 //
 // Fonctionnement (comme sur Eureka) :
-// - avant le build, scripts/fetch-offres.mjs enregistre les 3 dernières offres
-//   publiées dans src/data/offres-recentes.json : elles sont écrites dans le
-//   HTML pré-rendu (Google les lit, et elles s'affichent même sans API) ;
-// - dans le navigateur, on relit l'API pour tenir compte d'une offre publiée
-//   ou clôturée depuis le dernier déploiement ;
+// - les offres viennent de useOffres() : celles du build (src/data/offres.json,
+//   écrites dans le HTML pré-rendu), puis relues dans l'API par le navigateur ;
+// - on affiche les 3 plus récentes, chacune avec un lien vers sa fiche ;
 // - s'il n'y a aucune offre publiée, on affiche trois offres d'exemple.
 //
 // Sécurité : les textes de l'API sont affichés avec {{ }} (échappés par Vue),
 // jamais avec v-html → pas d'injection de HTML possible.
 // =============================================================================
-import { ref, computed, onMounted } from 'vue'
-import { getDernieresOffres } from '../../services/eurekaApi.js'
+import { computed } from 'vue'
+import { useOffres } from '../../composables/useOffres.js'
 import { secteurDe } from '../../utils/secteurs.js'
-import instantane from '../../data/offres-recentes.json'
 
 const NOMBRE = 3
 
@@ -26,43 +23,24 @@ const EXEMPLES = [
   { titre: 'Agent administratif (H/F)', lieu: 'Mamoudzou', contrat: 'Intérim', texte: 'Accueil, gestion de dossiers, saisie et classement au sein d’une structure locale.', domaine: 'Administration' },
   { titre: 'Manœuvre BTP (H/F)', lieu: 'Koungou', contrat: 'Intérim', texte: 'Aide sur chantier, manutention, préparation des matériaux et nettoyage des zones de travail.', domaine: 'BTP' },
   { titre: 'Livreur VL (H/F)', lieu: 'Petite-Terre', contrat: 'CDD', texte: 'Livraisons locales, relation clients et respect des tournées définies par l’entreprise.', domaine: 'Logistique' }
-].map((o) => ({ ...o, cle: o.titre, lien: '/candidats' }))
+].map((o) => ({ ...o, cle: o.titre, lien: '/candidats/#offres' }))
 
-// Offres du build ; remplacées par la réponse de l'API si elle répond
-const offresApi = ref((instantane.items || []).slice(0, NOMBRE))
+const { offres } = useOffres()
 
-// Extrait : premier paragraphe de la description, coupé proprement sur un mot
-function extrait(description, max = 170) {
-  const premier = String(description || '').split(/\r?\n\s*\r?\n/)[0].replace(/\s+/g, ' ').trim()
-  if (premier.length <= max) return premier
-  return `${premier.slice(0, premier.lastIndexOf(' ', max - 5))}…`
-}
-
-// Cartes affichées : offres de l'API si disponibles, sinon les exemples
+// Cartes affichées : les 3 offres les plus récentes, sinon les exemples
 const cartes = computed(() => {
-  const liste = offresApi.value.length
-    ? offresApi.value.map((o) => ({
+  const liste = offres.value.length
+    ? offres.value.slice(0, NOMBRE).map((o) => ({
         cle: o.id,
-        titre: o.title,
+        titre: o.titre,
         lieu: o.commune || 'Mayotte',
-        contrat: o.contractType || '',
-        texte: extrait(o.description),
-        domaine: (o.domains || [])[0] || null,
-        // La fiche détaillée viendra avec la refonte de la page Offres
-        lien: { path: '/offres', hash: `#offre-${o.id}` }
+        contrat: o.contrat || '',
+        texte: o.extrait,
+        domaine: o.domaine,
+        lien: o.chemin
       }))
     : EXEMPLES
   return liste.map((carte) => ({ ...carte, secteur: secteurDe(carte.domaine) }))
-})
-
-onMounted(async () => {
-  try {
-    const resultat = await getDernieresOffres(NOMBRE)
-    offresApi.value = (resultat?.items || []).slice(0, NOMBRE)
-  } catch (erreur) {
-    // API injoignable (réseau, CORS…) : on garde les offres du build
-    console.warn('[Offres récentes] API indisponible :', erreur.message)
-  }
 })
 </script>
 
@@ -75,7 +53,7 @@ onMounted(async () => {
           <h2 id="offres-titre">Des missions près de chez vous</h2>
           <p>Les dernières missions et les derniers postes proposés par ALOMAYJOB Compétences.</p>
         </div>
-        <RouterLink to="/offres" class="btn btn-contour">Voir toutes nos offres</RouterLink>
+        <RouterLink to="/candidats/#offres" class="btn btn-contour">Voir toutes nos offres</RouterLink>
       </div>
 
       <ul class="offres__grille">

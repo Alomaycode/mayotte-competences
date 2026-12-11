@@ -41,11 +41,16 @@ Conséquences pour le code :
 | Nom, coordonnées, réseaux sociaux, pages et leurs titres/descriptions SEO | `src/config/site.js` |
 | Balises SEO d'une page (titre, Open Graph, canonique, robots) | `src/composables/usePageSeo.js` |
 | Appels à l'API Eureka | `src/services/eurekaApi.js` |
-| Offres et actualités récupérées avant le build | `scripts/fetch-offres.mjs`, `scripts/fetch-actualites.mjs` → `src/data/` |
+| Offres, communes et actualités récupérées avant le build | `scripts/fetch-offres.mjs`, `scripts/fetch-communes.mjs`, `scripts/fetch-actualites.mjs` → `src/data/` |
+| Offres (mise en forme, adresse des fiches, couleur du secteur) | `src/utils/offres.js`, `src/utils/secteurs.js` |
+| Page Candidats (liste filtrée, formulaire, connexion) | `src/views/CandidatsView.vue`, `src/components/candidats/` |
+| Fiche d'une offre (`/offres/{intitulé}-{id}/`, données JobPosting) | `src/views/OffreView.vue` |
+| Étapes du parcours candidat (accueil et formulaire) | `src/config/etapes.js` |
 | Actualités (mise en forme, entité « ALOMAYJOB COMPETENCES ») | `src/utils/actualites.js` |
 | Couleurs, typographies, boutons | `src/assets/css/theme.css` |
 | Menu / pied de page | `src/components/layout/` |
 | Sections de la page d'accueil | `src/components/home/` |
+| Haut de page, bande de contact, photos adaptatives (pages intérieures) | `src/components/commun/` |
 | sitemap.xml et robots.txt (générés au build) | `vite.config.js` (`ssgOptions.onFinished`) |
 | Redirections, 404, en-têtes HTTP Azure | `public/staticwebapp.config.json` |
 
@@ -62,3 +67,15 @@ La page est alors pré-rendue et ajoutée automatiquement au sitemap.
 - Push sur `connexion_api_eureka` → environnement de **préversion** Azure (`.github/workflows/azure-preversion.yml`), non indexé.
 - Push sur `main` → **production** (`.github/workflows/deploy.yml`).
 - Secret GitHub requis : `AZURE_STATIC_WEB_APPS_API_TOKEN`.
+
+## Candidatures et comptes candidats
+
+La page Candidats reprend celle d'Eureka-front (branche `preprod`) et utilise la même API :
+
+- **Dépôt de CV** : `POST /api/candidates/register` (crée le compte candidat).
+- **Candidature d'un visiteur** : `POST /api/offers/{id}/apply` (compte + candidature en un envoi).
+- **Candidat connecté** : `POST /api/auth/login`, puis `POST /api/offers/{id}/applications` en un clic, avec son CV enregistré.
+
+Chaque envoi porte l'en-tête `X-Site: ALOMAYJOB_COMPETENCES` : l'API enregistre que la donnée vient de ce site. Les comptes sont communs aux sites du groupe. Il n'y a pas encore d'espace candidat sur ce site : après connexion, le candidat reste sur la page et postule en un clic.
+
+Données personnelles : elles partent directement du navigateur vers l'API (HTTPS) ; seul le jeton d'un candidat connecté est gardé dans le navigateur (`localStorage`). Le CV est contrôlé avant l'envoi (PDF, DOC ou DOCX, 5 Mo au plus), puis par l'API.

@@ -5,7 +5,7 @@
 // - L'image est l'élément le plus lourd visible au chargement (LCP) : chargée
 //   en priorité, en WebP, avec plusieurs tailles (srcset) selon l'écran.
 // - Le formulaire de recherche est un vrai <form method="get"> : il fonctionne
-//   même sans JavaScript et envoie vers /offres?q=…
+//   même sans JavaScript et envoie vers /candidats/?q=…#offres (liste filtrée)
 // =============================================================================
 import banniere640 from '../../assets/img/accueil/competences_banner_01-640.webp'
 import banniere1280 from '../../assets/img/accueil/competences_banner_01-1280.webp'
@@ -45,7 +45,7 @@ const atouts = [
           la logistique, l'environnement et bien d'autres secteurs.
         </p>
 
-        <form class="hero__recherche" action="/offres" method="get" role="search">
+        <form class="hero__recherche" action="/candidats/#offres" method="get" role="search">
           <label for="recherche-offre" class="visually-hidden">Rechercher une offre d'emploi</label>
           <i class="bi bi-search" aria-hidden="true"></i>
           <input id="recherche-offre" name="q" type="search" maxlength="80" placeholder="Métier, compétence… ex. maçon, livreur" autocomplete="off" />

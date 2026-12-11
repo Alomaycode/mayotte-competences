@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/fetch-offres.mjs && node scripts/fetch-actualites.mjs && vite-ssg build",
+    "build": "node scripts/fetch-offres.mjs && node scripts/fetch-communes.mjs && node scripts/fetch-actualites.mjs && vite-ssg build",
     "preview": "vite preview"
   },
   "dependencies": {

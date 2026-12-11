@@ -29,7 +29,7 @@ const annee = new Date().getFullYear()
         <nav class="col-sm-6 col-lg-2" aria-label="Navigation du pied de page">
           <h2 class="pied__titre">Navigation</h2>
           <ul class="pied__liste">
-            <li><RouterLink to="/offres">Offres d'emploi</RouterLink></li>
+            <li><RouterLink to="/candidats/#offres">Offres d'emploi</RouterLink></li>
             <li><RouterLink to="/candidats">Candidats</RouterLink></li>
             <li><RouterLink to="/entreprises">Entreprises</RouterLink></li>
             <li><RouterLink to="/contact">Contact</RouterLink></li>
