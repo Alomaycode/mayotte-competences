@@ -21,6 +21,8 @@ Variables (fichier `.env`, voir `.env.example`) :
 | Variable | Rôle |
 | --- | --- |
 | `VITE_API_URL` | Adresse de l'API Eureka (par défaut : production) |
+| `VITE_NEWS_API` | Adresse d'aloalo-api (actualités du groupe) |
+| `VITE_NEWS_LIVE` | `true` = relire les actualités dans le navigateur (domaine à autoriser dans `CORS_ORIGINS` d'aloalo-api) |
 | `VITE_NOINDEX` | `true` = pages en `noindex` et `robots.txt` bloquant (utilisé par la préversion) |
 
 ## Pourquoi le pré-rendu (SEO)
@@ -39,6 +41,8 @@ Conséquences pour le code :
 | Nom, coordonnées, réseaux sociaux, pages et leurs titres/descriptions SEO | `src/config/site.js` |
 | Balises SEO d'une page (titre, Open Graph, canonique, robots) | `src/composables/usePageSeo.js` |
 | Appels à l'API Eureka | `src/services/eurekaApi.js` |
+| Offres et actualités récupérées avant le build | `scripts/fetch-offres.mjs`, `scripts/fetch-actualites.mjs` → `src/data/` |
+| Actualités (mise en forme, entité « ALOMAYJOB COMPETENCES ») | `src/utils/actualites.js` |
 | Couleurs, typographies, boutons | `src/assets/css/theme.css` |
 | Menu / pied de page | `src/components/layout/` |
 | Sections de la page d'accueil | `src/components/home/` |

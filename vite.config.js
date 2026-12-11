@@ -3,11 +3,22 @@
 // `npm run build` lance `vite-ssg build` : chaque page devient un fichier HTML
 // complet dans dist/, puis on génère sitemap.xml et robots.txt.
 // =============================================================================
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { PAGES, SITE, urlAbsolue } from './src/config/site.js'
+import { construireActualites } from './src/utils/actualites.js'
+
+// Actualités récupérées juste avant le build (scripts/fetch-actualites.mjs)
+function lireActualites() {
+  try {
+    const donnees = JSON.parse(readFileSync(resolve(process.cwd(), 'src/data/actualites.json'), 'utf8'))
+    return construireActualites(donnees.items ?? [])
+  } catch {
+    return []
+  }
+}
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
@@ -26,13 +37,19 @@ export default defineConfig(({ mode }) => {
       // Le JavaScript ne bloque pas l'affichage : le HTML est déjà complet
       script: 'async',
       formatting: 'minify',
-      // Les routes « catch-all » (404 dynamique) ne sont pas pré-rendues ;
+      // Routes statiques + une page par actualité. Les routes à paramètre
+      // (« :slug », 404 dynamique) ne sont pas pré-rendues telles quelles ;
       // /404 l'est explicitement pour servir de page d'erreur à Azure.
-      includedRoutes: (chemins) => chemins.filter((c) => !c.includes(':')),
+      includedRoutes: (chemins) => [
+        ...chemins.filter((c) => !c.includes(':')),
+        ...lireActualites().map((a) => a.chemin.replace(/\/$/, ''))
+      ],
 
       // Une fois toutes les pages écrites : sitemap.xml et robots.txt
       onFinished() {
-        const pagesIndexables = noindex ? [] : PAGES.filter((p) => p.indexable)
+        const pagesIndexables = noindex
+          ? []
+          : [...PAGES.filter((p) => p.indexable), ...lireActualites().map((a) => ({ path: a.chemin, changefreq: 'monthly', priority: '0.6' }))]
         const aujourdHui = new Date().toISOString().slice(0, 10)
         const urls = pagesIndexables
           .map((p) => `  <url>\n    <loc>${urlAbsolue(p.path)}</loc>\n    <lastmod>${aujourdHui}</lastmod>\n    <changefreq>${p.changefreq || 'monthly'}</changefreq>\n    <priority>${p.priority || '0.5'}</priority>\n  </url>`)

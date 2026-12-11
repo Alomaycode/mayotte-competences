@@ -10,6 +10,7 @@ import SecteursSection from '../components/home/SecteursSection.vue'
 import OffresRecentes from '../components/home/OffresRecentes.vue'
 import ProcessusSection from '../components/home/ProcessusSection.vue'
 import AppelAction from '../components/home/AppelAction.vue'
+import ActualitesSection from '../components/home/ActualitesSection.vue'
 
 // Données structurées schema.org : aident Google à comprendre qui est
 // l'entreprise (fiche, logo, coordonnées). Testables sur
@@ -50,4 +51,6 @@ usePageSeo('accueil', { jsonLd: [organisation, siteWeb] })
   <OffresRecentes />
   <ProcessusSection />
   <AppelAction />
+  <!-- Actualités juste au-dessus du pied de page ; masquée tant qu'aucune actualité n'est publiée -->
+  <ActualitesSection />
 </template>

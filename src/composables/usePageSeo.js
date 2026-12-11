@@ -15,16 +15,19 @@ import { SITE, PAGES, urlAbsolue } from '../config/site.js'
 const NOINDEX_GLOBAL = import.meta.env.VITE_NOINDEX === 'true'
 
 /**
- * @param {string} nomPage  Nom de la page dans PAGES (ex. « accueil »)
+ * @param {string|object} nomPage  Nom de la page dans PAGES (ex. « accueil »),
+ *   ou, pour une page générée (actualité…), un objet
+ *   { path, titre, description, indexable, image, type }
  * @param {object} [options]
  * @param {object[]} [options.jsonLd]  Données structurées schema.org à ajouter
  */
 export function usePageSeo(nomPage, { jsonLd = [] } = {}) {
-  const page = PAGES.find((p) => p.name === nomPage)
+  const page = typeof nomPage === 'string' ? PAGES.find((p) => p.name === nomPage) : nomPage
   if (!page) throw new Error(`usePageSeo : page « ${nomPage} » absente de src/config/site.js`)
 
   const canonique = urlAbsolue(page.path)
-  const image = `${SITE.url}${SITE.imagePartage}`
+  // Image de partage : celle de la page si elle en a une (URL absolue), sinon celle du site
+  const image = page.image || `${SITE.url}${SITE.imagePartage}`
   const indexable = page.indexable && !NOINDEX_GLOBAL
 
   useSeoMeta({
@@ -32,16 +35,15 @@ export function usePageSeo(nomPage, { jsonLd = [] } = {}) {
     description: page.description,
     robots: indexable ? 'index, follow, max-image-preview:large' : 'noindex, follow',
     // Open Graph : aperçu sur Facebook, LinkedIn, WhatsApp…
-    ogType: 'website',
+    ogType: page.type || 'website',
     ogSiteName: SITE.nom,
     ogLocale: 'fr_FR',
     ogTitle: page.titre,
     ogDescription: page.description,
     ogUrl: canonique,
     ogImage: image,
-    ogImageWidth: 1200,
-    ogImageHeight: 630,
-    ogImageAlt: `Logo ${SITE.nom}`,
+    ...(page.image ? {} : { ogImageWidth: 1200, ogImageHeight: 630 }),
+    ogImageAlt: page.imageAlt || `Logo ${SITE.nom}`,
     // Twitter / X
     twitterCard: 'summary_large_image',
     twitterTitle: page.titre,

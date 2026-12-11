@@ -19,6 +19,8 @@ export const routes = [
     component: composants[page.name] || pageEnPreparation,
     meta: { nomPage: page.name }
   })),
+  // Page d'une actualité : pré-rendue pour chaque actualité connue au build
+  { path: '/actualites/:slug', name: 'actualite', component: () => import('../views/ActualiteView.vue') },
   // Page 404 pré-rendue (servie par Azure grâce à staticwebapp.config.json)
   { path: '/404', name: 'introuvable', component: () => import('../views/NotFoundView.vue') },
   { path: '/:cheminInconnu(.*)*', component: () => import('../views/NotFoundView.vue') }
