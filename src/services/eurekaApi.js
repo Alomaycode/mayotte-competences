@@ -78,7 +78,7 @@ export function getReferentiel(nom) {
 }
 
 /** Envoi d'un formulaire (multipart ou JSON) vers l'API. */
-async function envoyer(chemin, { corps, jeton } = {}) {
+async function envoyer(chemin, { corps, jeton, methode = 'POST' } = {}) {
   const entetes = { 'X-Site': SITE_CODE, Accept: 'application/json' }
   let body = corps
   // FormData : pas d'en-tête Content-Type, le navigateur pose lui-même la frontière du multipart
@@ -87,7 +87,7 @@ async function envoyer(chemin, { corps, jeton } = {}) {
     body = JSON.stringify(corps ?? {})
   }
   if (jeton) entetes.Authorization = `Bearer ${jeton}`
-  const reponse = await fetch(`${BASE}${chemin}`, { method: 'POST', headers: entetes, body })
+  const reponse = await fetch(`${BASE}${chemin}`, { method: methode, headers: entetes, body })
   if (!reponse.ok) throw await versErreur(reponse)
   return reponse.json().catch(() => null)
 }
@@ -108,6 +108,15 @@ export const inscrireEntreprise = (donnees) => envoyer('/companies/register', { 
 
 /** Entreprise connectée : dépôt d'un besoin de personnel. */
 export const deposerBesoin = (besoin, jeton) => envoyer('/me/needs', { corps: besoin, jeton })
+
+/**
+ * Entreprise connectée : change l'adresse de connexion (mot de passe actuel exigé).
+ * Renvoie un nouveau jeton, l'ancien portant encore l'ancienne adresse.
+ */
+export async function changerAdresseConnexion(email, motDePasse, jeton) {
+  const donnees = await envoyer('/me/company/login-email', { methode: 'PUT', corps: { email, password: motDePasse }, jeton })
+  return donnees.accessToken
+}
 
 /** Connexion : renvoie le jeton de l'API. */
 export async function connexion(email, motDePasse) {

@@ -10,6 +10,7 @@ import { SITE } from '../config/site.js'
 import PageHero from '../components/commun/PageHero.vue'
 import EncartCompte from '../components/commun/EncartCompte.vue'
 import ConnexionFenetre from '../components/commun/ConnexionFenetre.vue'
+import AdresseFenetre from '../components/entreprises/AdresseFenetre.vue'
 import EntreprisesServices from '../components/entreprises/EntreprisesServices.vue'
 import EntreprisesEtapes from '../components/entreprises/EntreprisesEtapes.vue'
 import EntreprisesDemande from '../components/entreprises/EntreprisesDemande.vue'
@@ -17,6 +18,7 @@ import EntreprisesDemande from '../components/entreprises/EntreprisesDemande.vue
 usePageSeo('entreprises')
 
 const fenetreConnexion = ref(null)
+const fenetreAdresse = ref(null)
 </script>
 
 <template>
@@ -31,7 +33,7 @@ const fenetreConnexion = ref(null)
       <a class="btn btn-marque" href="#demande"><i class="bi bi-clipboard-plus" aria-hidden="true"></i> Déposer une demande</a>
       <a class="btn btn-contour-clair" :href="`tel:${SITE.contact.telephoneE164}`"><i class="bi bi-telephone" aria-hidden="true"></i> Appeler l'agence</a>
     </div>
-    <EncartCompte public="entreprise" @connexion="fenetreConnexion?.ouvrir()" />
+    <EncartCompte public="entreprise" @connexion="fenetreConnexion?.ouvrir()" @adresse="fenetreAdresse?.ouvrir()" />
     <ul class="atouts">
       <li><i class="bi bi-check-lg" aria-hidden="true"></i> Réactivité locale</li>
       <li><i class="bi bi-check-lg" aria-hidden="true"></i> Profils présélectionnés</li>
@@ -42,6 +44,7 @@ const fenetreConnexion = ref(null)
   <EntreprisesEtapes />
   <EntreprisesDemande @connexion="(email) => fenetreConnexion?.ouvrir({ email })" />
   <ConnexionFenetre ref="fenetreConnexion" public="entreprise" />
+  <AdresseFenetre ref="fenetreAdresse" />
 </template>
 
 <style scoped>

@@ -7,12 +7,13 @@
 // Différence avec Eureka : ALOMAYJOB Compétences n'a pas (encore) d'espace
 // candidat ni d'espace entreprise. Une fois connecté, on reste sur la page
 // (postuler en un clic, ou déposer une demande sans ressaisir l'entreprise) ;
-// l'encart propose alors de se déconnecter.
+// l'encart propose alors de se déconnecter et, pour une entreprise, de changer
+// son adresse de connexion (« adresse »).
 // =============================================================================
 import { useCompteCandidat, useCompteEntreprise } from '../../composables/useCompteCandidat.js'
 
 const props = defineProps({ public: { type: String, default: 'candidat' } }) // 'candidat' | 'entreprise'
-defineEmits(['connexion'])
+defineEmits(['connexion', 'adresse'])
 const { session, deconnexion } = props.public === 'entreprise' ? useCompteEntreprise() : useCompteCandidat()
 
 const TEXTES = {
@@ -33,6 +34,10 @@ const t = TEXTES[props.public] ?? TEXTES.candidat
     <span class="compte__icone" aria-hidden="true"><i class="bi" :class="public === 'entreprise' ? 'bi-building' : 'bi-person'"></i></span>
     <p class="compte__texte">
       <strong>{{ (session ? t.connecte : t.invite)[0] }}</strong> {{ (session ? t.connecte : t.invite)[1] }}
+      <span v-if="session && public === 'entreprise'" class="compte__adresse">
+        {{ session.email }}
+        <button type="button" class="compte__lien" @click="$emit('adresse')">Modifier mon adresse de connexion</button>
+      </span>
     </p>
     <button v-if="session" type="button" class="compte__bouton" @click="deconnexion">Se déconnecter</button>
     <button v-else type="button" class="compte__bouton" @click="$emit('connexion')">Se connecter</button>
@@ -64,6 +69,9 @@ const t = TEXTES[props.public] ?? TEXTES.candidat
 }
 .compte__texte { flex: 1; margin: 0; font-size: 0.95rem; line-height: 1.4; color: #cfe3e4; }
 .compte__texte strong { color: #fff; }
+.compte__adresse { display: block; margin-top: 6px; overflow-wrap: anywhere; }
+.compte__lien { display: block; padding: 2px 0; border: 0; background: none; font: inherit; font-weight: 650; color: #ffc49b; text-align: left; text-decoration: underline; cursor: pointer; }
+.compte__lien:hover { color: #fff; }
 .compte__bouton {
   flex-shrink: 0;
   display: inline-flex;
