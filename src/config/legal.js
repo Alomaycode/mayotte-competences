@@ -4,15 +4,14 @@
 // (LegalDialog.vue, branche preprod), adaptés à ce site qui recueille des CV,
 // des comptes et des demandes de personnel.
 //
-// ⚠️ Une valeur null s'affiche « à compléter » (en orange) : à renseigner avant
-//    la mise en production. La loi (LCEN, art. 6) impose notamment la forme
-//    juridique, le capital, l'immatriculation et le directeur de la publication.
+// Forme juridique, capital, SIRET et RCS : lignes masquées tant qu'elles valent null.
+// ⚠️ La loi (LCEN, art. 6) les impose pour une société : à renseigner dès que possible.
 // =============================================================================
 
-export const MISE_A_JOUR = '11 décembre 2026'
+export const MISE_A_JOUR = '12 décembre 2026'
 
 export const EDITEUR = {
-  nom: 'ALOMAYJOB', // éditeur confirmé par Tiana le 11/12/2026
+  nom: 'Groupe ALOMAYJOB', // éditeur confirmé par Tiana le 12/12/2026
   formeJuridique: null, // ex. SAS
   capital: null, // ex. 10 000 €
   siret: null, // 14 chiffres

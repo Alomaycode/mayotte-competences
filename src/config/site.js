@@ -104,7 +104,7 @@ export const PAGES = [
     name: 'mentions-legales',
     titre: 'Mentions légales | ALOMAYJOB Compétences',
     description: 'Mentions légales du site ALOMAYJOB Compétences.',
-    indexable: false
+    indexable: true
   },
   {
     path: '/confidentialite',

@@ -13,6 +13,14 @@ import ACompleter from '../components/commun/ACompleter.vue'
 
 usePageSeo('mentions-legales')
 
+// Informations de société facultatives : non affichées tant qu'elles valent null
+const LIGNES_SOCIETE = [
+  { cle: 'formeJuridique', libelle: 'Forme juridique' },
+  { cle: 'capital', libelle: 'Capital social' },
+  { cle: 'siret', libelle: 'SIRET' },
+  { cle: 'rcs', libelle: 'Immatriculation' }
+]
+
 const SOMMAIRE = [
   { id: 'editeur', titre: 'Éditeur du site' },
   { id: 'hebergement', titre: 'Hébergement' },
@@ -33,12 +41,14 @@ const SOMMAIRE = [
     <section id="editeur">
       <h2>Éditeur du site</h2>
       <dl>
-        <dt>Raison sociale</dt><dd>{{ EDITEUR.nom }}</dd>
-        <dt>Forme juridique</dt><dd><ACompleter :valeur="EDITEUR.formeJuridique" /></dd>
-        <dt>Capital social</dt><dd><ACompleter :valeur="EDITEUR.capital" /></dd>
-        <dt>SIRET</dt><dd><ACompleter :valeur="EDITEUR.siret" /></dd>
-        <dt>Immatriculation</dt><dd><ACompleter :valeur="EDITEUR.rcs" /></dd>
-        <dt>Siège</dt><dd>{{ EDITEUR.adresse }}</dd>
+        <dt>Éditeur</dt><dd>{{ EDITEUR.nom }}</dd>
+        <!-- Lignes affichées seulement si l'information est renseignée dans legal.js -->
+        <template v-for="ligne in LIGNES_SOCIETE" :key="ligne.cle">
+          <template v-if="EDITEUR[ligne.cle]">
+            <dt>{{ ligne.libelle }}</dt><dd>{{ EDITEUR[ligne.cle] }}</dd>
+          </template>
+        </template>
+        <dt>Adresse</dt><dd>{{ EDITEUR.adresse }}</dd>
         <dt>Téléphone</dt><dd><a :href="`tel:${SITE.contact.telephoneE164}`">{{ SITE.contact.telephone }}</a></dd>
         <dt>E-mail</dt><dd><a :href="`mailto:${SITE.contact.email}`">{{ SITE.contact.email }}</a></dd>
         <dt>Directeur de la publication</dt><dd><ACompleter :valeur="EDITEUR.directeurPublication" /></dd>
