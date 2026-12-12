@@ -9,7 +9,6 @@ import { usePageSeo } from '../composables/usePageSeo.js'
 import { SITE } from '../config/site.js'
 import { EDITEUR, HEBERGEUR } from '../config/legal.js'
 import PageLegale from '../components/commun/PageLegale.vue'
-import ACompleter from '../components/commun/ACompleter.vue'
 
 usePageSeo('mentions-legales')
 
@@ -51,7 +50,6 @@ const SOMMAIRE = [
         <dt>Adresse</dt><dd>{{ EDITEUR.adresse }}</dd>
         <dt>Téléphone</dt><dd><a :href="`tel:${SITE.contact.telephoneE164}`">{{ SITE.contact.telephone }}</a></dd>
         <dt>E-mail</dt><dd><a :href="`mailto:${SITE.contact.email}`">{{ SITE.contact.email }}</a></dd>
-        <dt>Directeur de la publication</dt><dd><ACompleter :valeur="EDITEUR.directeurPublication" /></dd>
       </dl>
     </section>
 

@@ -17,7 +17,7 @@ export const EDITEUR = {
   siret: null, // 14 chiffres
   rcs: null, // ex. RCS Mamoudzou 123 456 789
   adresse: '1 rue de la mosquée, 97600 Mamoudzou, Mayotte',
-  directeurPublication: 'William ADOUSSO'
+  directeurPublication: null // retiré de la page à la demande de Tiana (12/12/2026)
 }
 
 export const HEBERGEUR = {
