@@ -199,8 +199,9 @@ async function envoyer() {
         </p>
         <ImageAdaptee
           class="aide__image"
-          nom="creation_cv"
-          alt="Une candidate souriante prépare son CV sur son ordinateur"
+          nom="cv_exemple"
+          :largeurs="[640, 800]"
+          alt="Exemple de CV clair et bien structuré posé sur un bureau"
           sizes="(max-width: 900px) 100vw, 40vw"
         />
         <h3 class="aide__titre">Et ensuite ?</h3>
@@ -397,7 +398,7 @@ async function envoyer() {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9; /* format de la photo : affichée entière */
   object-fit: cover;
   border-radius: var(--rayon-l) var(--rayon-l) var(--rayon-l) 96px;
 }
