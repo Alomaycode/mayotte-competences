@@ -1,8 +1,11 @@
 <script setup>
 // « Qui sommes-nous ? » : présentation courte + ce que l'agence apporte à
 // chaque public (candidats, entreprises). Textes repris du site actuel.
-import equipe640 from '../../assets/img/accueil/equipe_eureka-640.webp'
-import equipe1280 from '../../assets/img/accueil/equipe_eureka-1280.webp'
+// Photo fournie par Tiana (800 × 450) : WebP par défaut, JPG de secours
+import webp640 from '../../assets/img/accueil/qui-sommes-nous-640.webp'
+import webp800 from '../../assets/img/accueil/qui-sommes-nous-800.webp'
+import jpg640 from '../../assets/img/accueil/qui-sommes-nous-640.jpg'
+import jpg800 from '../../assets/img/accueil/qui-sommes-nous-800.jpg'
 
 const profils = [
   {
@@ -41,13 +44,16 @@ const profils = [
         </div>
         <div class="col-lg-6">
           <figure class="qui__photo">
-            <img
-              :src="equipe1280"
-              :srcset="`${equipe640} 640w, ${equipe1280} 1280w`"
-              sizes="(min-width: 992px) 50vw, 100vw"
-              alt="L'équipe de recrutement d'ALOMAYJOB Compétences accueille un candidat à l'agence"
-              width="1280" height="853" loading="lazy" decoding="async"
-            />
+            <picture>
+              <source type="image/webp" :srcset="`${webp640} 640w, ${webp800} 800w`" sizes="(min-width: 992px) 50vw, 100vw" />
+              <img
+                :src="jpg800"
+                :srcset="`${jpg640} 640w, ${jpg800} 800w`"
+                sizes="(min-width: 992px) 50vw, 100vw"
+                alt="Un conseiller d'ALOMAYJOB Compétences accompagne deux candidats lors d'un rendez-vous à l'agence"
+                width="800" height="450" loading="lazy" decoding="async"
+              />
+            </picture>
             <figcaption class="qui__badge">
               <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
               <span><strong>Expertise du territoire</strong> Une équipe basée à Mayotte</span>
@@ -81,7 +87,7 @@ const profils = [
 .qui__texte { font-size: 1.06rem; line-height: 1.75; color: var(--texte-doux); }
 
 .qui__photo { position: relative; margin: 0; }
-.qui__photo img { width: 100%; height: auto; border-radius: var(--rayon-l); box-shadow: var(--ombre-m); aspect-ratio: 3 / 2; object-fit: cover; }
+.qui__photo img { width: 100%; height: auto; border-radius: var(--rayon-l); box-shadow: var(--ombre-m); aspect-ratio: 16 / 9; object-fit: cover; }
 .qui__photo::before {
   /* bloc décoratif décalé, aux couleurs du logo */
   content: ''; position: absolute; inset: 18px -14px -14px 18px; z-index: -1; border-radius: var(--rayon-l);
