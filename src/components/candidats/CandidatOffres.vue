@@ -13,6 +13,7 @@ import { RouterLink } from 'vue-router'
 import { useOffres } from '../../composables/useOffres.js'
 import { LIBELLES_CONTRAT, dateUtc } from '../../utils/offres.js'
 import { secteurDe } from '../../utils/secteurs.js'
+import VisuelSecteur from '../commun/VisuelSecteur.vue'
 
 const { offres } = useOffres()
 
@@ -139,9 +140,7 @@ const teinte = (o) => secteurDe(o.domaine)
         <li v-for="o in visibles" :key="o.id" class="carte" :class="`carte--${teinte(o).teinte}`">
           <!-- Visuel : l'icône du secteur sur un fond à sa couleur (décoratif, aucune image à charger) -->
           <div class="carte__visuel">
-            <div class="carte__illustration" aria-hidden="true">
-              <span><i class="bi" :class="teinte(o).icone"></i></span>
-            </div>
+            <VisuelSecteur :domaine="o.domaine" />
             <span v-if="o.contrat" class="carte__contrat">{{ o.contrat }}</span>
             <span v-if="estNouvelle(o.publieeLe)" class="carte__nouveau">Nouveau</span>
           </div>
@@ -299,29 +298,7 @@ const teinte = (o) => secteurDe(o.domaine)
 
 /* Visuel : l'icône du secteur en grand sur un fond à sa couleur, avec des cercles décoratifs */
 .carte__visuel { position: relative; aspect-ratio: 16 / 9; overflow: hidden; }
-.carte__illustration {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background:
-    radial-gradient(circle at 85% 20%, color-mix(in srgb, var(--couleur) 22%, transparent) 0 18%, transparent 18.5%),
-    radial-gradient(circle at 12% 90%, color-mix(in srgb, var(--couleur) 14%, transparent) 0 26%, transparent 26.5%),
-    color-mix(in srgb, var(--couleur) 12%, #fff);
-}
-.carte__illustration span {
-  display: grid;
-  place-items: center;
-  width: 84px;
-  height: 84px;
-  border-radius: 26px 26px 26px 8px;
-  background: var(--couleur);
-  color: #fff;
-  font-size: 40px;
-  box-shadow: 0 16px 30px -14px color-mix(in srgb, var(--couleur) 80%, #000);
-  transition: transform .4s cubic-bezier(.2, .7, .2, 1);
-}
-.carte:hover .carte__illustration span { transform: rotate(-6deg) scale(1.05); }
+.carte:hover :deep(.visuel-secteur span) { transform: rotate(-6deg) scale(1.05); }
 .carte__contrat, .carte__nouveau {
   position: absolute;
   top: 14px;
