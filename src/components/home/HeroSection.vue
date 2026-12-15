@@ -3,13 +3,19 @@
 // Bandeau d'accueil (« hero »).
 // - Le <h1> est unique sur la page : c'est le titre principal lu par Google.
 // - L'image est l'élément le plus lourd visible au chargement (LCP) : chargée
-//   en priorité, en WebP, avec plusieurs tailles (srcset) selon l'écran.
+//   en priorité, avec plusieurs tailles (srcset) selon l'écran. Le WebP est
+//   proposé en premier (<source type="image/webp">) : tous les navigateurs
+//   récents l'affichent ; le JPG ne sert qu'aux très anciens navigateurs.
 // - Pas de zone de recherche ici (retirée à la demande de Tiana) : la recherche
 //   d'offres se fait sur la page Candidats.
 // =============================================================================
-import banniere640 from '../../assets/img/accueil/competences_banner_01-640.webp'
-import banniere1280 from '../../assets/img/accueil/competences_banner_01-1280.webp'
-import banniere1920 from '../../assets/img/accueil/competences_banner_01-1920.webp'
+// Photo du bandeau (fournie par Tiana) : WebP par défaut, JPG de secours
+import webp640 from '../../assets/img/accueil/hero-ouvrier-640.webp'
+import webp1280 from '../../assets/img/accueil/hero-ouvrier-1280.webp'
+import webp1920 from '../../assets/img/accueil/hero-ouvrier-1920.webp'
+import jpg640 from '../../assets/img/accueil/hero-ouvrier-640.jpg'
+import jpg1280 from '../../assets/img/accueil/hero-ouvrier-1280.jpg'
+import jpg1920 from '../../assets/img/accueil/hero-ouvrier-1920.jpg'
 
 const atouts = [
   { icone: 'bi-geo-alt-fill', texte: 'Agence de proximité à Mayotte' },
@@ -21,13 +27,14 @@ const atouts = [
 <template>
   <section class="hero" aria-labelledby="hero-titre">
     <picture class="hero__image">
+      <source type="image/webp" :srcset="`${webp640} 640w, ${webp1280} 1280w, ${webp1920} 1920w`" sizes="100vw" />
       <img
-        :src="banniere1280"
-        :srcset="`${banniere640} 640w, ${banniere1280} 1280w, ${banniere1920} 1920w`"
+        :src="jpg1280"
+        :srcset="`${jpg640} 640w, ${jpg1280} 1280w, ${jpg1920} 1920w`"
         sizes="100vw"
         alt=""
         width="1920"
-        height="1080"
+        height="1280"
         fetchpriority="high"
         decoding="async"
       />
@@ -71,7 +78,19 @@ const atouts = [
   padding-block: clamp(4rem, 9vw, 6rem) 2rem;
   color: #fff;
 }
-.hero__image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% center; z-index: -2; }
+.hero { background: var(--turquoise-nuit, #0b3b40); }
+.hero__image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 45% center; z-index: -2; }
+
+/* Grand écran : la photo occupe la partie droite, pour que le visage de
+   l'ouvrier ne soit pas caché par le texte ; le voile la fond dans le fond uni. */
+@media (min-width: 992px) {
+  .hero__image img { left: auto; right: 0; width: 64%; object-position: 40% center; }
+  .hero__voile {
+    background:
+      linear-gradient(90deg, rgba(11, 59, 64, 1) 36%, rgba(11, 59, 64, .75) 50%, rgba(11, 59, 64, .1) 72%, rgba(11, 59, 64, 0) 100%),
+      linear-gradient(0deg, rgba(11, 59, 64, .55), transparent 40%) !important;
+  }
+}
 .hero__voile {
   position: absolute; inset: 0; z-index: -1;
   /* Voile turquoise foncé : garantit la lisibilité du texte blanc sur la photo */
