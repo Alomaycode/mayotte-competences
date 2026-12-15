@@ -17,7 +17,7 @@ import { useOffres } from '../composables/useOffres.js'
 import { getOffre } from '../services/eurekaApi.js'
 import { construireOffre, idDepuisSlug, LIBELLES_CONTRAT, dateUtc } from '../utils/offres.js'
 import { SITE } from '../config/site.js'
-import ImageAdaptee from '../components/commun/ImageAdaptee.vue'
+import VisuelSecteur from '../components/commun/VisuelSecteur.vue'
 import BandeContact from '../components/commun/BandeContact.vue'
 import CandidatFormulaire from '../components/candidats/CandidatFormulaire.vue'
 import ConnexionFenetre from '../components/commun/ConnexionFenetre.vue'
@@ -166,12 +166,10 @@ if (o0) {
     <section class="section corps-section">
       <div v-if="offre" class="container corps">
         <article class="description">
-          <ImageAdaptee
-            class="description__visuel"
-            :nom="offre.photo"
-            :alt="`Illustration : ${offre.domaine ?? 'mission'} à Mayotte`"
-            sizes="(max-width: 900px) 100vw, 60vw"
-          />
+          <!-- Même visuel que la carte de l'offre dans la liste (icône et couleur du secteur) -->
+          <div class="description__visuel">
+            <VisuelSecteur :domaine="offre.domaine" />
+          </div>
 
           <template v-if="blocs.length">
             <div v-for="(b, i) in blocs" :key="i" class="bloc">
@@ -287,7 +285,7 @@ if (o0) {
   background: #fff;
   border: 1px solid #e3eeee;
 }
-.description__visuel :deep(img) { display: block; width: 100%; height: auto; aspect-ratio: 16 / 7; object-fit: cover; border-radius: var(--rayon-m); }
+.description__visuel { position: relative; aspect-ratio: 16 / 7; overflow: hidden; border-radius: var(--rayon-m); }
 .bloc { margin-top: clamp(22px, 3vw, 30px); }
 .bloc h2, .competences h2 { font-size: 1.3rem; font-weight: 700; margin-bottom: 8px; }
 /* Petit trait orange devant chaque rubrique */

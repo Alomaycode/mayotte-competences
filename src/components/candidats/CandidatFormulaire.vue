@@ -22,7 +22,6 @@ import { useCompteCandidat } from '../../composables/useCompteCandidat.js'
 import { useOffres } from '../../composables/useOffres.js'
 import { useCommunes } from '../../composables/useCommunes.js'
 import ImageAdaptee from '../commun/ImageAdaptee.vue'
-import VisuelSecteur from '../commun/VisuelSecteur.vue'
 
 const props = defineProps({ offre: { type: Object, default: null } })
 const emit = defineEmits(['connexion'])
@@ -198,12 +197,7 @@ async function envoyer() {
           Inscrivez-vous en quelques minutes : votre CV rejoint notre vivier et nous vous proposons les missions qui
           vous correspondent.
         </p>
-        <!-- Pour une offre : le même visuel que sa carte dans la liste ; sinon, l'exemple de CV -->
-        <div v-if="offre" class="aide__image aide__visuel">
-          <VisuelSecteur :domaine="offre.domaine" />
-        </div>
         <ImageAdaptee
-          v-else
           class="aide__image"
           nom="cv_exemple"
           :largeurs="[640, 800]"
@@ -408,8 +402,6 @@ async function envoyer() {
   object-fit: cover;
   border-radius: var(--rayon-l) var(--rayon-l) var(--rayon-l) 96px;
 }
-/* Visuel du secteur de l'offre : même format et même découpe que la photo */
-.aide__visuel { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--rayon-l) var(--rayon-l) var(--rayon-l) 96px; }
 .aide__titre { margin-top: 32px; font-size: 1.3rem; font-weight: 700; }
 .aide__etapes { counter-reset: etape; list-style: none; display: grid; gap: 16px; margin: 16px 0 0; padding: 0; }
 .aide__etapes li { counter-increment: etape; position: relative; display: grid; gap: 2px; padding-left: 48px; color: var(--texte-doux); font-size: 0.98rem; }
