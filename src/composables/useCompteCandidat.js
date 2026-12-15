@@ -29,12 +29,19 @@ export function lireJeton(jeton) {
   }
 }
 
+// Rôles qui ont leur place sur ce site (le personnel passe par le back-office)
+export const ROLES_SITE = ['CANDIDATE', 'COMPANY']
+
+/** Page d'accueil d'un compte connecté sur ce site (pas d'espace dédié : sa page publique). */
+export const pageDuCompte = (roles = []) => (roles.includes('COMPANY') ? '/entreprises/#demande' : '/candidats/')
+
 // État partagé par tous les composants de la page (encart du haut, formulaire…)
 const courant = ref(null)
 
 /**
  * Session du compte connecté, filtrée sur un rôle de l'API :
- * « CANDIDATE » (page Candidats) ou « COMPANY » (page Entreprises).
+ * « CANDIDATE » (page Candidats), « COMPANY » (page Entreprises),
+ * ou null pour accepter les deux (bouton « Se connecter » du menu).
  */
 export function useCompte(role) {
   function rafraichir() {
@@ -59,7 +66,10 @@ export function useCompte(role) {
   onMounted(rafraichir)
 
   // Seul un compte du rôle demandé compte (un compte entreprise n'a pas sa place sur la page Candidats)
-  const session = computed(() => (courant.value?.roles.includes(role) ? courant.value : null))
+  const session = computed(() => {
+    const roles = role ? [role] : ROLES_SITE
+    return courant.value?.roles.some((r) => roles.includes(r)) ? courant.value : null
+  })
   return { session, rafraichir, deconnexion, jeton }
 }
 

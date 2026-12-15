@@ -1,6 +1,9 @@
 <script setup>
 // =============================================================================
-// Fenêtre de connexion, candidat ou entreprise (prop « public »).
+// Fenêtre de connexion, candidat, entreprise ou les deux (prop « public » :
+// 'candidat', 'entreprise' ou 'compte' pour le bouton « Se connecter » du menu).
+// En mode « compte », après la connexion, le visiteur est conduit vers sa page :
+// Candidats pour un candidat, demande de personnel pour une entreprise.
 // Reprise de LoginDialog.vue (Eureka preprod).
 //
 // - Élément <dialog> natif : piège le focus, se ferme avec Échap, accessible.
@@ -13,18 +16,24 @@
 //   conservé dans le navigateur (localStorage), jusqu'à son expiration.
 // =============================================================================
 import { ref, useId } from 'vue'
+import { useRouter } from 'vue-router'
 import { CLE_JETON, connexion } from '../../services/eurekaApi.js'
-import { lireJeton, useCompte } from '../../composables/useCompteCandidat.js'
+import { lireJeton, useCompte, ROLES_SITE, pageDuCompte } from '../../composables/useCompteCandidat.js'
 
-const props = defineProps({ public: { type: String, default: 'candidat' } }) // 'candidat' | 'entreprise'
+const props = defineProps({ public: { type: String, default: 'candidat' } }) // 'candidat' | 'entreprise' | 'compte'
 const emit = defineEmits(['connecte'])
 const entreprise = props.public === 'entreprise'
-const ROLE = entreprise ? 'COMPANY' : 'CANDIDATE'
-const { rafraichir } = useCompte(ROLE)
+const general = props.public === 'compte'
+// Rôles acceptés par cette fenêtre
+const ROLES = general ? ROLES_SITE : [entreprise ? 'COMPANY' : 'CANDIDATE']
+const { rafraichir } = useCompte(general ? null : ROLES[0])
+const router = useRouter()
 
-const TEXTES = entreprise
-  ? { surtitre: 'Espace entreprise', titre: 'Connexion entreprise', intro: 'Déposez vos demandes de personnel sans ressaisir votre entreprise.', icone: 'bi-building' }
-  : { surtitre: 'Espace candidat', titre: 'Connexion candidat', intro: 'Postulez en un clic avec votre CV enregistré.', icone: 'bi-person' }
+const TEXTES = general
+  ? { surtitre: 'Mon compte', titre: 'Se connecter', intro: 'Candidat ou entreprise : utilisez le compte créé sur nos sites.', icone: 'bi-person-circle' }
+  : entreprise
+    ? { surtitre: 'Espace entreprise', titre: 'Connexion entreprise', intro: 'Déposez vos demandes de personnel sans ressaisir votre entreprise.', icone: 'bi-building' }
+    : { surtitre: 'Espace candidat', titre: 'Connexion candidat', intro: 'Postulez en un clic avec votre CV enregistré.', icone: 'bi-person' }
 
 // Identifiants uniques : la page pourrait contenir plusieurs fenêtres
 const uid = useId()
@@ -60,8 +69,10 @@ async function envoyer() {
   try {
     const jeton = await connexion(email.value.trim(), motDePasse.value)
     const roles = jeton ? lireJeton(jeton)?.roles ?? [] : []
-    if (!roles.includes(ROLE)) {
-      erreur.value = roles.includes('COMPANY')
+    if (!roles.some((r) => ROLES.includes(r))) {
+      erreur.value = general
+        ? "Ce compte n'a pas d'espace sur le site. Le personnel utilise le back-office."
+        : roles.includes('COMPANY')
         ? 'Ce compte est un compte entreprise : il ne permet pas de postuler.'
         : roles.includes('CANDIDATE')
           ? 'Ce compte est un compte candidat : connectez-vous avec le compte de votre entreprise.'
@@ -72,6 +83,8 @@ async function envoyer() {
     rafraichir()
     fermer()
     emit('connecte')
+    // Depuis le menu : on conduit le visiteur vers la page de son compte
+    if (general) router.push(pageDuCompte(roles))
   } catch (err) {
     erreur.value = err?.message || 'Connexion impossible. Vérifiez vos identifiants.'
   } finally {
@@ -143,7 +156,13 @@ defineExpose({ ouvrir })
 
       <p class="fenetre__bas">
         Pas encore inscrit ?
-        <a v-if="entreprise" href="#demande" @click="fermer">Déposer une première demande</a>
+        <template v-if="general">
+          <br />
+          <RouterLink to="/candidats/#candidature" class="sans-coupure" @click="fermer">Je cherche un emploi</RouterLink>
+          ·
+          <RouterLink to="/entreprises/#demande" class="sans-coupure" @click="fermer">Je recrute</RouterLink>
+        </template>
+        <a v-else-if="entreprise" href="#demande" @click="fermer">Déposer une première demande</a>
         <a v-else :href="depuisFormulaire ? '#postuler' : '#candidature'" @click="fermer">
           {{ depuisFormulaire ? 'Créer mon compte en postulant' : 'Déposer mon CV' }}
         </a>
@@ -153,6 +172,7 @@ defineExpose({ ouvrir })
 </template>
 
 <style scoped>
+.sans-coupure { white-space: nowrap; }
 .fenetre {
   width: min(440px, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);

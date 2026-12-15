@@ -3,7 +3,9 @@
 // En-tête du site, inspiré de celui d'Eureka-front :
 // - barre collante semi-transparente avec effet « verre dépoli » ;
 // - logo à gauche, liens à droite ;
-// - bouton d'action orange « Déposer mon CV » (vers le formulaire de la page Candidats) ;
+// - liens Accueil, Candidats, Entreprises, puis « Se connecter » (fenêtre de
+//   connexion candidat ou entreprise ; « Mon compte » une fois connecté) ;
+// - bouton orange « Nous contacter » à la place du lien Contact (comme Eureka) ;
 // - sur mobile, bouton burger qui ouvre une carte flottante, avec un voile
 //   sombre derrière : toucher le voile referme le menu.
 // Le menu est géré par Vue (plus besoin du JavaScript de Bootstrap).
@@ -13,18 +15,27 @@ import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import logo from '../../assets/img/logo-alomayjob-competences.webp'
 import { SITE } from '../../config/site.js'
+import ConnexionFenetre from '../commun/ConnexionFenetre.vue'
+import { useCompte, pageDuCompte } from '../../composables/useCompteCandidat.js'
 
-// Bouton d'action du menu (même rôle que « Nous contacter » sur Eureka)
-const action = { to: '/candidats/#candidature', libelle: 'Déposer mon CV', icone: 'bi-file-earmark-arrow-up' }
+// Bouton d'action du menu : le contact n'apparaît donc plus dans les liens
+const action = { to: '/contact', libelle: 'Nous contacter' }
 
 // prefixes : autres chemins pour lesquels le lien est aussi « actif »
 // (ex. une fiche d'offre /offres/… appartient à la rubrique Candidats)
 const liens = [
   { to: '/', libelle: 'Accueil' },
   { to: '/candidats', libelle: 'Candidats', prefixes: ['/offres'] },
-  { to: '/entreprises', libelle: 'Entreprises' },
-  { to: '/contact', libelle: 'Contact' }
+  { to: '/entreprises', libelle: 'Entreprises' }
 ]
+
+// Compte connecté (candidat ou entreprise) : « Se connecter » devient « Mon compte »
+const { session } = useCompte(null)
+const fenetreConnexion = ref(null)
+function ouvrirConnexion() {
+  menuOuvert.value = false
+  fenetreConnexion.value?.ouvrir()
+}
 
 const menuOuvert = ref(false)
 const burger = ref(null) // pour rendre le focus au bouton quand on ferme avec Échap
@@ -98,15 +109,28 @@ onBeforeUnmount(() => {
             >{{ lien.libelle }}</RouterLink>
           </li>
         </ul>
-        <RouterLink :to="action.to" class="btn btn-marque entete__action">
-          <i class="bi" :class="action.icone" aria-hidden="true"></i> {{ action.libelle }}
+        <!-- Compte : bouton tant qu'on n'est pas connecté (la session n'est lue que dans le navigateur) -->
+        <RouterLink v-if="session" :to="pageDuCompte(session.roles)" class="entete__lien entete__compte">
+          <i class="bi bi-person-check" aria-hidden="true"></i> Mon compte
         </RouterLink>
+        <button v-else type="button" class="entete__lien entete__compte" @click="ouvrirConnexion">
+          <i class="bi bi-person" aria-hidden="true"></i> Se connecter
+        </button>
+
+        <RouterLink
+          :to="action.to"
+          class="btn btn-marque entete__action"
+          :aria-current="route.path.startsWith(action.to) ? 'page' : undefined"
+        >{{ action.libelle }}</RouterLink>
       </nav>
     </div>
   </header>
 
   <!-- Voile derrière le menu mobile : un toucher en dehors du menu le referme.
        Placé hors du <header> : son « backdrop-filter » piégerait un élément en position fixe. -->
+  <!-- Fenêtre de connexion (candidat ou entreprise), ouverte par « Se connecter » -->
+  <ConnexionFenetre ref="fenetreConnexion" public="compte" />
+
   <div v-if="menuOuvert" class="entete__voile" aria-hidden="true" @click="menuOuvert = false"></div>
 </template>
 
@@ -147,6 +171,15 @@ onBeforeUnmount(() => {
 .entete__lien:hover::after, .entete__lien.est-actif::after { transform: scaleX(1); }
 
 
+/* « Se connecter » : même style que les liens, séparé d'eux par un petit trait vertical */
+.entete__compte { display: inline-flex; align-items: center; gap: .45rem; border: 0; background: none; cursor: pointer; }
+.entete__compte i { color: var(--turquoise); font-size: 1.1rem; }
+.entete__compte::after { left: 1.55rem; }
+.entete__compte::before {
+  content: ''; position: absolute; left: -1rem; top: 50%; width: 1px; height: 22px;
+  transform: translateY(-50%); background: var(--bordure);
+}
+
 /* Bouton d'action : un peu plus compact que les boutons des pages */
 .entete__action { padding: .6rem 1.15rem; font-size: .92rem; white-space: nowrap; }
 .entete__action:hover { transform: none; }
@@ -186,6 +219,8 @@ onBeforeUnmount(() => {
   .entete__lien { display: block; padding: 12px 14px; border-radius: 14px; }
   .entete__lien::after { display: none; }
   .entete__lien:hover, .entete__lien.est-actif { background: var(--turquoise-pale); }
+  .entete__compte { width: 100%; text-align: left; border-top: 1px solid var(--bordure); border-radius: 0; padding-top: 14px; }
+  .entete__compte::before { display: none; }
   .entete__action { justify-content: center; padding: .85rem 1rem; }
 
   /* Voile sombre sous l'en-tête : la page derrière passe au second plan */
