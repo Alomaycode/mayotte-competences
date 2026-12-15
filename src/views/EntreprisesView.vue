@@ -26,8 +26,9 @@ const fenetreAdresse = ref(null)
     surtitre="Espace entreprises"
     titre="Des solutions RH rapides et fiables pour vos recrutements"
     chapeau="Intérim, insertion ou recrutement durable : ALOMAYJOB Compétences vous propose des profils évalués et prêts à intervenir, partout sur l'île."
-    image="mise_disposition_recrutement"
-    alt="Poignée de main entre une recrue souriante et son futur employeur"
+    image="entreprise_hero"
+    :largeurs="[640, 800]"
+    alt="Un recruteur d'ALOMAYJOB Compétences étudie des candidatures avec des candidats autour d'une table"
   >
     <div class="hero__actions">
       <a class="btn btn-marque" href="#demande"><i class="bi bi-clipboard-plus" aria-hidden="true"></i> Déposer une demande</a>
