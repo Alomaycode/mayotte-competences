@@ -48,6 +48,11 @@ export default defineConfig(({ mode }) => {
       // Le JavaScript ne bloque pas l'affichage : le HTML est déjà complet
       script: 'async',
       formatting: 'minify',
+      // CSS critique (Beasties) : pas de préchargement automatique des polices.
+      // Il préchargeait aussi les variantes « latin-ext » (116 Ko inutiles pour du
+      // français), qui concurrençaient la photo du bandeau. Seules les deux polices
+      // « latin » sont préchargées, dans App.vue.
+      beastiesOptions: { preloadFonts: false },
       // Routes statiques + une page par offre et par actualité. Les routes à paramètre
       // (« :slug », 404 dynamique) ne sont pas pré-rendues telles quelles ;
       // /404 l'est explicitement pour servir de page d'erreur à Azure.

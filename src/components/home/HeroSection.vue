@@ -9,6 +9,8 @@
 // - Pas de zone de recherche ici (retirée à la demande de Tiana) : la recherche
 //   d'offres se fait sur la page Candidats.
 // =============================================================================
+import { useHead } from '@unhead/vue'
+
 // Photo du bandeau (fournie par Tiana) : WebP par défaut, JPG de secours
 import webp640 from '../../assets/img/accueil/hero-ouvrier-640.webp'
 import webp1280 from '../../assets/img/accueil/hero-ouvrier-1280.webp'
@@ -16,6 +18,20 @@ import webp1920 from '../../assets/img/accueil/hero-ouvrier-1920.webp'
 import jpg640 from '../../assets/img/accueil/hero-ouvrier-640.jpg'
 import jpg1280 from '../../assets/img/accueil/hero-ouvrier-1280.jpg'
 import jpg1920 from '../../assets/img/accueil/hero-ouvrier-1920.jpg'
+
+// Préchargement : le navigateur lit ce <link> dans le <head>, avant même
+// d'arriver à l'image dans la page, et la télécharge en priorité.
+// Même srcset/sizes que la balise <source> : il choisit la même taille.
+useHead({
+  link: [{
+    rel: 'preload',
+    as: 'image',
+    type: 'image/webp',
+    imagesrcset: `${webp640} 640w, ${webp1280} 1280w, ${webp1920} 1920w`,
+    imagesizes: '100vw',
+    fetchpriority: 'high'
+  }]
+})
 
 const atouts = [
   { icone: 'bi-geo-alt-fill', texte: 'Agence de proximité à Mayotte' },
