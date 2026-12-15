@@ -12,7 +12,9 @@ defineProps({
   titre: { type: String, required: true },
   chapeau: { type: String, required: true },
   image: { type: String, required: true },
-  alt: { type: String, required: true }
+  alt: { type: String, required: true },
+  // Largeurs disponibles de la photo (fichiers public/img/photos/{image}-{largeur}.webp|jpg)
+  largeurs: { type: Array, default: () => [640, 960, 1280] }
 })
 </script>
 
@@ -26,7 +28,7 @@ defineProps({
         <slot />
       </div>
 
-      <ImageAdaptee class="hero__visuel" :nom="image" :alt="alt" sizes="(max-width: 900px) 100vw, 45vw" prioritaire />
+      <ImageAdaptee class="hero__visuel" :nom="image" :alt="alt" :largeurs="largeurs" sizes="(max-width: 900px) 100vw, 45vw" prioritaire />
     </div>
   </section>
 </template>

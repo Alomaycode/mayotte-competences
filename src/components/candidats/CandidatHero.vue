@@ -14,8 +14,9 @@ defineEmits(['connexion'])
     surtitre="Espace candidat"
     titre="Trouvez votre prochaine mission à Mayotte"
     chapeau="Intérim, CDD ou CDI : ALOMAYJOB Compétences vous accompagne dans votre recherche d'emploi et vous met en relation avec les entreprises qui recrutent sur le territoire."
-    image="matching_emploi"
-    alt="Une chargée de recrutement présente une offre d'emploi à un candidat"
+    image="candidat_hero"
+    :largeurs="[640, 800]"
+    alt="Deux candidats attentifs lors d'un rendez-vous à l'agence ALOMAYJOB Compétences"
   >
     <div class="hero__actions">
       <a class="btn btn-marque" href="#candidature"><i class="bi bi-file-earmark-arrow-up" aria-hidden="true"></i> Déposer mon CV</a>
