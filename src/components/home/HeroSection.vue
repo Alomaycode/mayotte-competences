@@ -4,8 +4,8 @@
 // - Le <h1> est unique sur la page : c'est le titre principal lu par Google.
 // - L'image est l'élément le plus lourd visible au chargement (LCP) : chargée
 //   en priorité, en WebP, avec plusieurs tailles (srcset) selon l'écran.
-// - Le formulaire de recherche est un vrai <form method="get"> : il fonctionne
-//   même sans JavaScript et envoie vers /candidats/?q=…#offres (liste filtrée)
+// - Pas de zone de recherche ici (retirée à la demande de Tiana) : la recherche
+//   d'offres se fait sur la page Candidats.
 // =============================================================================
 import banniere640 from '../../assets/img/accueil/competences_banner_01-640.webp'
 import banniere1280 from '../../assets/img/accueil/competences_banner_01-1280.webp'
@@ -45,12 +45,6 @@ const atouts = [
           la logistique, l'environnement et bien d'autres secteurs.
         </p>
 
-        <form class="hero__recherche" action="/candidats/#offres" method="get" role="search">
-          <label for="recherche-offre" class="visually-hidden">Rechercher une offre d'emploi</label>
-          <i class="bi bi-search" aria-hidden="true"></i>
-          <input id="recherche-offre" name="q" type="search" maxlength="80" placeholder="Métier, compétence… ex. maçon, livreur" autocomplete="off" />
-          <button type="submit" class="btn btn-marque">Rechercher</button>
-        </form>
 
         <div class="hero__actions">
           <RouterLink to="/candidats" class="btn btn-clair"><i class="bi bi-person" aria-hidden="true"></i> Je suis candidat</RouterLink>
@@ -98,18 +92,8 @@ h1 { color: #fff; font-weight: 800; font-size: clamp(2.1rem, 4.6vw, 3.5rem); lin
 .hero__accent { color: var(--orange); }
 .hero__chapo { font-size: clamp(1.02rem, 1.6vw, 1.18rem); line-height: 1.65; color: rgba(255, 255, 255, .88); margin-bottom: 2rem; max-width: 58ch; }
 
-/* Barre de recherche en « pilule » */
-.hero__recherche {
-  display: flex; align-items: center; gap: .6rem; max-width: 560px;
-  padding: .45rem .45rem .45rem 1.1rem; border-radius: 999px;
-  background: #fff; box-shadow: var(--ombre-m);
-}
-.hero__recherche i { color: var(--turquoise-fonce); font-size: 1.1rem; }
-.hero__recherche input { flex: 1; min-width: 0; border: 0; outline: 0; font-size: 1rem; color: var(--encre); background: transparent; padding-block: .5rem; }
-.hero__recherche:focus-within { outline: 3px solid var(--orange); outline-offset: 3px; }
-.hero__recherche .btn { box-shadow: none; }
 
-.hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.6rem; margin-top: 1.6rem; }
+.hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.6rem; }
 .hero__lien-entreprise { color: #fff; font-weight: 700; text-decoration: none; display: inline-flex; gap: .45rem; align-items: center; }
 .hero__lien-entreprise i { transition: transform .15s ease; }
 .hero__lien-entreprise:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
@@ -123,9 +107,4 @@ h1 { color: #fff; font-weight: 800; font-size: clamp(2.1rem, 4.6vw, 3.5rem); lin
 }
 .hero__atouts i { color: var(--orange); }
 
-@media (max-width: 575.98px) {
-  .hero__recherche { flex-wrap: wrap; border-radius: var(--rayon-l); padding: .7rem; }
-  .hero__recherche input { flex-basis: calc(100% - 2rem); }
-  .hero__recherche .btn { width: 100%; justify-content: center; }
-}
 </style>
