@@ -46,6 +46,8 @@
   --bs-primary-rgb: 17, 115, 122;
 }
 
+/* Menu mobile ouvert : la page derrière ne défile plus */
+html.menu-mobile-ouvert { overflow: hidden; }
 html { scroll-behavior: smooth; scroll-padding-top: calc(var(--hauteur-entete) + 16px); }
 body { font-family: var(--police-texte); color: var(--texte); background: var(--surface); }
 
