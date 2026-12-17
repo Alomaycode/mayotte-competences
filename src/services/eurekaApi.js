@@ -109,6 +109,13 @@ export const inscrireEntreprise = (donnees) => envoyer('/companies/register', { 
 /** Entreprise connectée : dépôt d'un besoin de personnel. */
 export const deposerBesoin = (besoin, jeton) => envoyer('/me/needs', { corps: besoin, jeton })
 
+/** Entreprise connectée : joint un fichier (fiche de poste…) à un besoin qu'elle vient de déposer. */
+export function joindreFichierBesoin(idBesoin, fichier, jeton) {
+  const formulaire = new FormData()
+  formulaire.append('file', fichier)
+  return envoyer(`/me/needs/${encodeURIComponent(idBesoin)}/documents`, { corps: formulaire, jeton })
+}
+
 /**
  * Entreprise connectée : change l'adresse de connexion (mot de passe actuel exigé).
  * Renvoie un nouveau jeton, l'ancien portant encore l'ancienne adresse.

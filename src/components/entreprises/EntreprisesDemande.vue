@@ -14,7 +14,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import { SITE } from '../../config/site.js'
-import { CLE_JETON, connexion, deposerBesoin, getReferentiel, inscrireEntreprise } from '../../services/eurekaApi.js'
+import { CLE_JETON, connexion, deposerBesoin, getReferentiel, inscrireEntreprise, joindreFichierBesoin } from '../../services/eurekaApi.js'
 import { useCompteEntreprise } from '../../composables/useCompteCandidat.js'
 import { useCommunes } from '../../composables/useCommunes.js'
 
@@ -50,6 +50,29 @@ const f = reactive({
   details: ''
 })
 const accord = ref(false)
+
+// Fichiers joints (fiche de poste…) : mêmes règles que l'API, lus seulement par les conseillers
+const FORMATS = ['.pdf', '.doc', '.docx', '.xls', '.xlsx', '.odt', '.jpg', '.jpeg', '.png']
+const TAILLE_MAX = 10 * 1024 * 1024
+const NOMBRE_MAX = 10
+const fichiers = ref([])
+const erreurFichier = ref('')
+const fichiersRefuses = ref([])
+
+function ajouterFichiers(evenement) {
+  erreurFichier.value = ''
+  for (const fichier of Array.from(evenement.target.files ?? [])) {
+    const extension = fichier.name.slice(fichier.name.lastIndexOf('.')).toLowerCase()
+    if (!FORMATS.includes(extension)) erreurFichier.value = `« ${fichier.name} » : format non accepté.`
+    else if (fichier.size > TAILLE_MAX) erreurFichier.value = `« ${fichier.name} » dépasse 10 Mo.`
+    else if (fichiers.value.length >= NOMBRE_MAX) erreurFichier.value = `${NOMBRE_MAX} fichiers au plus.`
+    else if (!fichiers.value.some((x) => x.name === fichier.name && x.size === fichier.size)) fichiers.value.push(fichier)
+  }
+  evenement.target.value = ''
+}
+
+const taille = (octets) =>
+  octets < 1024 * 1024 ? `${Math.max(1, Math.round(octets / 1024))} Ko` : `${(octets / 1024 / 1024).toFixed(1).replace('.', ',')} Mo`
 
 // Secteurs d'activité (référentiel de l'API) ; liste vide si l'API ne répond pas
 const domaines = ref([])
@@ -105,7 +128,7 @@ async function envoyer() {
       rafraichir()
     }
     // 3. Dépôt du besoin
-    await deposerBesoin(
+    const besoin = await deposerBesoin(
       {
         title: f.poste.trim(),
         positionTitle: f.poste.trim().slice(0, 150),
@@ -119,6 +142,16 @@ async function envoyer() {
       },
       jeton()
     )
+    // 4. Fichiers joints : le besoin est déjà enregistré, un fichier refusé ne l'annule pas
+    fichiersRefuses.value = []
+    for (const fichier of fichiers.value) {
+      try {
+        await joindreFichierBesoin(besoin.id, fichier, jeton())
+      } catch {
+        fichiersRefuses.value.push(fichier.name)
+      }
+    }
+    fichiers.value = []
     termine.value = true
     statut.value = {
       type: 'ok',
@@ -143,6 +176,9 @@ async function envoyer() {
 
 function autreDemande() {
   Object.assign(f, { poste: '', nombre: '1', debut: '', duree: '', urgence: 'NORMAL', details: '' })
+  fichiers.value = []
+  fichiersRefuses.value = []
+  erreurFichier.value = ''
   termine.value = false
   statut.value = null
 }
@@ -181,6 +217,11 @@ function autreDemande() {
       <div v-if="termine" class="formulaire formulaire--fini" role="status">
         <span class="fini__icone" aria-hidden="true"><i class="bi bi-check-lg"></i></span>
         <p class="fini__texte">{{ statut?.texte }}</p>
+        <p v-if="fichiersRefuses.length" class="fini__suite">
+          {{ fichiersRefuses.length === 1 ? "Ce fichier n'a pas pu être joint" : "Ces fichiers n'ont pas pu être joints" }} :
+          {{ fichiersRefuses.join(', ') }}. Envoyez-{{ fichiersRefuses.length === 1 ? 'le' : 'les' }} à
+          <a :href="`mailto:${SITE.contact.email}`">{{ SITE.contact.email }}</a>.
+        </p>
         <p class="fini__suite">Un conseiller vous appelle ou vous écrit pour préciser votre besoin et vous proposer des profils.</p>
         <div class="fini__actions">
           <button type="button" class="btn btn-contour" @click="autreDemande">Déposer une autre demande</button>
@@ -299,6 +340,35 @@ function autreDemande() {
               maxlength="4000"
               placeholder="Contexte de la mission, horaires, compétences ou permis demandés…"
             ></textarea>
+          </div>
+
+          <div class="champ">
+            <p class="champ__titre" id="fichiers-titre">
+              Fiche de poste ou autres documents <span class="champ__facultatif">(facultatif)</span>
+            </p>
+            <p class="champ__aide">Lus uniquement par nos conseillers. PDF, Word, Excel, JPEG ou PNG, 10 Mo au plus par fichier.</p>
+            <ul v-if="fichiers.length" class="fichiers">
+              <li v-for="(fichier, i) in fichiers" :key="fichier.name + fichier.size">
+                <span class="fichiers__nom">{{ fichier.name }}</span>
+                <span class="champ__aide">{{ taille(fichier.size) }}</span>
+                <button type="button" class="lien" @click="fichiers.splice(i, 1)">
+                  Retirer<span class="visually-hidden"> {{ fichier.name }}</span>
+                </button>
+              </li>
+            </ul>
+            <label v-if="fichiers.length < NOMBRE_MAX" class="bouton-fichier">
+              <i class="bi bi-paperclip" aria-hidden="true"></i>
+              {{ fichiers.length ? 'Ajouter un autre fichier' : 'Joindre un fichier' }}
+              <input
+                class="visually-hidden"
+                type="file"
+                multiple
+                :accept="FORMATS.join(',')"
+                aria-describedby="fichiers-titre"
+                @change="ajouterFichiers"
+              />
+            </label>
+            <p v-if="erreurFichier" class="champ__erreur" role="alert">{{ erreurFichier }}</p>
           </div>
         </fieldset>
 
@@ -466,6 +536,18 @@ function autreDemande() {
 .connecte strong { color: var(--turquoise-nuit); }
 .champ__facultatif { font-weight: 400; color: var(--texte-doux); }
 .champ__aide { margin: 0; font-size: 0.88rem; color: var(--texte-doux); }
+.champ__titre { margin: 0; font-weight: 600; color: var(--turquoise-nuit); font-size: 0.98rem; }
+.champ__erreur { margin: 0; font-size: 0.9rem; font-weight: 600; color: #c4321f; }
+.fichiers { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.fichiers li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 10px 14px; border-radius: 10px; background: var(--turquoise-pale); }
+.fichiers__nom { flex: 1 1 160px; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.bouton-fichier {
+  justify-self: start; display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 16px; border: 1.5px dashed var(--turquoise-fonce); border-radius: 999px;
+  font-weight: 600; color: var(--turquoise-fonce); cursor: pointer;
+}
+.bouton-fichier:hover, .bouton-fichier:focus-within { background: var(--turquoise-pale); }
+.bouton-fichier:focus-within { outline: 3px solid var(--turquoise-fonce); outline-offset: 2px; }
 .accord { display: flex; align-items: flex-start; gap: 12px; margin-top: 8px; color: var(--texte-doux); cursor: pointer; }
 .accord input { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; accent-color: var(--turquoise-fonce); }
 .direct-aide { margin: 6px 0 0; color: var(--texte-doux); font-size: 0.95rem; }
